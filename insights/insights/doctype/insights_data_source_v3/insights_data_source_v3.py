@@ -475,7 +475,16 @@ class InsightsDataSourcev3(InsightsDataSourceDocument, Document):
         Every test arrives here, the button and the save alike, so the outcome
         is counted once. What the driver said stays here. Only the kind of
         failure travels. The message and the host it names do not.
+
+        A test runs on the document as the caller sent it, but with the saved
+        password wherever it left one blank. So only who may change the source
+        may test it.
         """
+        # //// Neoffice — upstream df4550fb (v3.51.2, 2026-11-18): the test sends the saved secret wherever the
+        # //// document leaves one blank, and the document is the one the caller sent (run_doc_method builds it
+        # //// from the request body and only asks for READ), so a reader could aim the saved token at a host of
+        # //// his own. Only whoever may change the source may test it. Taken ahead of the v3.51 merge.
+        self.check_permission("write")
         try:
             self.attempt_connection()
         except Exception as e:
