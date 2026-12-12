@@ -27,6 +27,7 @@ import NeoCockpitBridge from './NeoCockpitBridge.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ref, computed } from 'vue'
 import settingsStore from '../settings/settings'
+import { __ } from '../translation'
 
 const router = useRouter()
 const route = useRoute()

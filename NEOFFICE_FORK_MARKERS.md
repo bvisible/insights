@@ -20,6 +20,17 @@ legacy `main`).
 
 ### The base — and the proof
 
+**Current base (2026-12-12), from which the next merge starts:**
+
+```
+BASE = bae35a929378a6ea4da41c010c2bf7133c503a06
+     = "chore(release): bumped to v3.52.1" (tag v3.52.1, upstream/version-3, 2026-12-11)
+```
+
+The tag is contained in our `version-15` since the merge of 2026-12-12
+(`git merge-base --is-ancestor v3.52.1 origin/version-15` holds), so the next
+merge-base is that tag. The base below is the one of 2026-09-04, kept as history.
+
 ```
 BASE = 2a44ecbb321298faed024708d29936f120f7357e
      = "Merge pull request #790 from mterceno/fix-delete-workbooks-with-folders"
@@ -56,6 +67,8 @@ commits, except the two removal-only hunks of `frontend/components.d.ts`
 (a regenerated file — see below).
 
 ### The 2026-09-24 merge — `upstream/version-3` (v3.14.1), not `develop`
+
+> History. The state since the merge of 2026-12-12 is in its record below; where the two disagree, the record wins.
 
 ```
 MERGED = eaf6ecddb059199c4f5c8b8aee40496196dac15b
@@ -132,19 +145,77 @@ test order or features of a newer frappe, and 1 is intended:
 `test_an_insights_admin_still_reads_the_credentials` expects the DSN in clear, ours is a
 `Password` field.
 
+### The 2026-12-12 merge — `upstream/version-3` (v3.52.1), whole
+
+```
+MERGED = bae35a929378a6ea4da41c010c2bf7133c503a06
+       = "chore(release): bumped to v3.52.1", upstream/version-3, 2026-12-11
+BEFORE = 558def658edd3189c9408040fda4f1c8135e8e24 (our v3.49 renumbering and the test_connection fix)
+```
+
+The next merge-base is `MERGED`. **The whole line is merged, never a pick-up** (Jérémy, 12.12): what upstream
+needs beyond Frappe 15 is made to hold by a shim of ours, each carrying its marker and the words « drop at the
+move to Frappe 16 ». 1040 upstream commits, 40 conflicting paths.
+
+Two decisions of 12.12 (the reasons are in the vault note 491):
+
+1. **Our access control on shares and sources (neoffice-maintenance#1195) is replaced by upstream's `visibility`
+   model**, plus one explicit rule in `insights/permissions.py`: an account that is not an Insights user (a
+   desk account with no Insights role, or a portal account) reads no workbook, no query, no data source, no team
+   grant, no share and no ownership. It reads a dashboard or a chart only through its visibility; a portal
+   account reads exactly what an anonymous visitor reads. `test_a_reader_never_sees_more_than_a_visitor.py` plays
+   the three identities. A role-less desk account now reads the content shared with `Everyone`, which is upstream's
+   meaning of the level (the patch `set_visibility_from_org_shares` turns each organisation-wide share into it).
+2. **The front build keeps « the CI builds and commits it »** (never on an instance): `build-frontend.yml` checks out
+   our frappe `version-15` beside the repository (`@framework/ui` links to `../../frappe/ui`), builds with Node 22 and
+   commits `insights/public/frontend/` and `insights/www/_insights.html`.
+
+How each conflict was resolved:
+
+| file | resolution |
+|---|---|
+| `insights/permissions.py` | upstream's (1702 lines) with the role-less rule above added in `InsightsPermissions` (`role_less`, `reads_as_guest`) and the helpers `holds_insights_role`, `deny_without_insights_role` (used by the workbook controller) and `is_portal_account`. Our `docs is None` guard of `has_doc_permission` is dropped: upstream's builders always return a query |
+| `insights_chart_v3.py`, `insights_dashboard_v3.py` | our `has_permission` override removed (visibility readers must pass); the dashboard keeps our two preview shims below |
+| `insights_workbook.py` | keeps our `has_permission` (a workbook has no visibility) + upstream's `prepare_for_import` |
+| `insights_data_source_v3.py`, `insights_team.py`, `insights_table_v3.py` | upstream's; our two stale-member blocks of the team and the `DatabaseQuery(doctype, user=user)` of `get_permission_query` (#1546) kept with their markers |
+| `ibis_utils.py` | upstream's `apply_sql()`; **our CTE guard `check_cte_shadowing()` is gone**: upstream's `real_table_refs()` reads a CTE only inside its own query block (checked on osiris with sqlglot 30.17: `WITH tabUser AS (SELECT * FROM tabUser) SELECT * FROM tabUser` names `tabUser`). The canary is now `test_a_cte_named_after_a_table_still_binds_that_table` |
+| `connectors/postgresql.py` | upstream's `InsightsPostgresBackend`, with our `quote_dsn_credentials()` and `get_password("connection_string")` in front of it |
+| `insights/patches.txt` | upstream's 30 new lines; `copy_data_sources` and `force_sync_tables` stay commented (the first opens with `frappe.db.delete("Insights Data Source v3")`); our two added patches kept |
+| `insights/api/templates.py`, `workbook_templates/**`, `insights_nudge.bundle.js`, `test_workbook_templates.py`, `requalify_workbook_templates` | **upstream's deletion**: the template library is replaced by workbooks that an app ships as standard documents (`insights/standard.py`). Our four ERP templates (accounting, purchasing, sales, stock) and the desk nudge towards them are gone until our erpnext ships them as standard workbooks (open point, see the vault note) |
+| v2 doctype `Insights Data Source` (`.json`, `.py`, `sources/frappe_db.py`), `frontend/index_v2.html` | upstream's deletion (v2 is gone). Their tables stay in the database; the pre-upgrade patch `check_legacy_v2_data_before_upgrade` stops a migrate that would orphan v2 dashboards |
+| `insights/locale/fr.po`, `main.pot` | `scripts/translate/po_merge3.py`: 1052 French entries of ours kept, 0 lost, checked entry by entry; only the header is upstream's |
+| `frontend/src2/charts/colors.ts`, `charts/helpers.ts` | **upstream's**: charts are drawn by frappe-ui through `charts/adapter/*` now. Our dark-mode `chartTheme()`, the clay default colour and the clay funnel / map ramps are not carried over (to look at on screen, not verified) |
+| `charts/components/NumberChart.vue` | deleted upstream (cards come from `charts/adapter/number.ts`); our copy, kept by the merge for its `label`, imported nothing and still imported the deleted `Sparkline.vue`: removed. Our « Negative is better » fix is upstream's now (`deltaOf`); our optional `label` of a number column is re-applied in `adapter/number.ts` |
+| `App.vue` | upstream's layout and `UpgradeWizard`; the cockpit sidebar stays at every width and upstream's `MobileTabBar` is not mounted |
+| `router.ts` | upstream's reader routes; our `NoPermission` page stays reachable by its path but nothing redirects to it |
+| `WorkbookNavbarActions.vue` | upstream's, with « View Lineage » still for admins (the server still answers it to them only) |
+| `settings/*.vue`, `QueryInfo.vue`, `SchemaExplorer.vue`, `DashboardCard.vue`, `QueryDataTable.vue` | upstream's, our `__()` wrapping re-applied on the strings it still hardcodes; the removed « Apply User Permissions » setting and the « Load Preview » button are gone |
+| `CLAUDE.md` | upstream's version-3 now ships a `CLAUDE.md` that is a symlink to `AGENTS.md`: ours stays a regular file and imports `@AGENTS.md` |
+| `.gitignore`, `package.json`, `frontend/package.json`, `vite.config.js`, `index.html`, `build-frontend.yml` | see the rows of « What cannot carry a comment » |
+
+Shims for Frappe 15 (each marked, each to drop at the move to Frappe 16):
+
+| where | what | why |
+|---|---|---|
+| `insights_dashboard_v3.py` `get_page_preview`, `get_page_preview_via_service` | no in-process capture and no service configured returns `None` instead of failing | `frappe.utils.preview.get_preview_from_url` (with `width`, `full_page`, `wait_until`) does not exist on Frappe 15 and no Chromium runs on our servers; the dashboard preview image is therefore not produced (not a regression: the previous fork had none by default) |
+| `insights_table_v3.py` `get_permission_query` | `DatabaseQuery(doctype, user=user)` | Frappe 15 builds the conditions of a list for the session user; #1546 |
+| `vite.config.js` | rollup-only settings dropped (`maxParallelFileOps`, `external`) | rolldown has none of them and the build runs on a CI runner |
+| `frontend` build | the islands build skips itself | our frappe `version-15` has no `ui/vite/island`: `yarn build:islands` tests for it (upstream's own guard) |
+| `telemetry_scan.py` | the import of `is_pulse_enabled` is guarded (unchanged) | our frappe predates Pulse |
+
 ### What cannot carry a comment
 
 | path | why it is here | what to do at the merge |
 |---|---|---|
-| `package.json` | JSON, no comment syntax. `"build"` was rewritten to skip `yarn build` when `insights/public/frontend/assets` already exists (`FORCE_REBUILD=1` overrides), and `"build:force"` added. Upstream builds unconditionally; our 2 GB instances OOM, so the fleet pulls the committed artifact instead. | keep ours, re-apply upstream's other script changes by hand |
-| `frontend/package.json` | JSON, no comment syntax. `NODE_OPTIONS=--max-old-space-size=4096` prefixed to `"build"` (the default heap is not enough for this SPA), and `"build:force"` added as the twin of the root script. | keep the `NODE_OPTIONS` prefix on whatever upstream's build line becomes |
-| `insights/locale/fr.po`, `insights/locale/main.pot` | added files, gettext catalogues — no comment carries meaning to a merge. Commit `323fcc12` translated 502 strings; the file now holds **678 entries, 678 translated (100%, polib, no fuzzy)**. Upstream has *since* started shipping its own `locale/` (20+ languages, `fr.po` included) — but upstream's French is **186 translated of 686, 500 untranslated**. | **keep ours**, merge only upstream's *new* msgids into it (`bench generate-pot-file` + `bench update-po-files`). Taking upstream's `fr.po` would drop ~492 finished translations. Never hand-merge a PO. |
+| `package.json` | JSON, no comment syntax. `"build"` was rewritten to skip `yarn build` when `insights/public/frontend/assets` already exists (`FORCE_REBUILD=1` overrides), and `"build:force"` (= upstream's build, islands included) added. Upstream builds unconditionally; our 2 GB instances OOM, so the fleet pulls the committed artifact instead. | keep ours, re-apply upstream's other script changes by hand |
+| `frontend/package.json` | JSON, no comment syntax. `NODE_OPTIONS=--max-old-space-size=4096` prefixed to `"build"` (the default heap is not enough for this SPA; v3.52 dropped our `"build:force"` twin, the root script runs `yarn build && yarn build:islands`). | keep the `NODE_OPTIONS` prefix on whatever upstream's build line becomes |
+| `frontend/typecheck-baseline.txt` | plain text, no comment syntax. One line added: `src2/islands/entry.ts: TS2307 … '@framework/ui/island'`. Our frappe `version-15` has no desk islands, so upstream's islands entry cannot resolve its import; `yarn build:islands` skips itself for the same reason. | drop the line when the fleet is on Frappe 16 |
+| `insights/locale/fr.po`, `insights/locale/main.pot` | added files, gettext catalogues — no comment carries meaning to a merge. Commit `323fcc12` translated 502 strings; the file held 678 entries, all translated, at the 2026-09 merge; since the 2026-12-12 merge it holds **1054 entries, 1052 translated** (the two others are the header and an untranslated placeholder). Upstream has *since* started shipping its own `locale/` (20+ languages, `fr.po` included) — but upstream's French is **186 translated of 686, 500 untranslated**. | **keep ours**, merge only upstream's *new* msgids into it (`bench generate-pot-file` + `bench update-po-files`). Taking upstream's `fr.po` would drop ~492 finished translations. Never hand-merge a PO. |
 | `insights/public/frontend/**` (216 files) | **committed build output** (vite). Upstream gitignores it. Never mark it, never hand-edit it: it is rewritten wholesale by `yarn build` and by the `build-frontend.yml` bot. | take upstream's source, rebuild, let the bot commit the artifact |
-| `insights/www/insights.html`, `insights/www/insights_v2.html` | **generated** by `yarn copy-html-entry[2]` from the vite output. They *do* carry a marker, and that is deliberate: vite copies HTML comments verbatim, so the marker now lives in the sources `frontend/index.html` / `frontend/index_v2.html` and is re-emitted into these two files at every build. Do not hand-edit. | rebuild; the marker comes back on its own |
+| `insights/www/_insights.html` (until v3.49: `insights.html` and `insights_v2.html`, now ignored and deleted) | **generated** by `yarn copy-html-entry` from the vite output. They *do* carry a marker, and that is deliberate: vite copies HTML comments verbatim, so the marker now lives in the sources `frontend/index.html` / `frontend/index_v2.html` and is re-emitted into this file at every build. Do not hand-edit. | rebuild; the marker comes back on its own |
 | `frontend/components.d.ts` | **generated** by `unplugin-vue-components`. Our only divergence is two stale entries (`Autocomplete`, `Popover`) that our regeneration dropped because upstream had already deleted the `.vue` files. Not an intention. | take upstream's file; the plugin rewrites it anyway |
 | `.github/workflows/*.yml` (4 added) | ours entirely, no upstream equivalent: `build-frontend.yml` (commit-the-build bot), `tests.yml` + `upstream-preview.yml` (fleet CI, tracker #138), `fork-markers.yml` (this discipline). The marker tool skips `.github/` by design. | keep ours, take upstream's workflows alongside |
 | `insights/insights/doctype/insights_data_source_v3/insights_data_source_v3.json` | JSON, no comment syntax. Security pass of 2026-09-04 (tracker #231): `connection_string` (was `Text`) and `bigquery_service_account_key` (was `JSON`) became **`Password` at `permlevel: 1`**, and a permission row `{permlevel 1, read, write, Insights Admin}` was appended. Both fields held a database DSN and a service-account private key **in clear**, readable by any `Insights User` through `frappe.client.get_list`. `modified` bumped so instances re-import the doctype. `http_headers` (DuckDB: the headers sent to fetch a remote file, an Authorization among them) and `api_custom_headers` (REST API) were moved to `permlevel: 1` in the same pass — upstream classes them as credentials too — and stay JSON fields. | **upstream/develop already carries the identical `permlevel: 1` on all four fields and the identical permission row** — take theirs, then re-apply the two `fieldtype: Password` values on top. Upstream deliberately keeps the values in clear and relies on the permlevel alone (`insights/tests/test_data_source_credentials.py`: "`Password` fields already mask themselves. These four do not, so they carry a permlevel instead."); we hold both, so the value survives neither a table dump nor a Version record. |
-| `insights/insights/doctype/insights_data_source/insights_data_source.json` | JSON, no comment syntax. Same pass: v2's `connection_string` (was `Small Text`) became **`Password` at `permlevel: 1`** with a `{permlevel 1, read, write, System Manager}` row — v2 grants read AND write on this doctype to every `Insights User`, so the DSN travelled with the record. `modified` bumped. | keep ours; upstream has not touched this legacy doctype |
 
 Committed build artifacts, rewritten by every build (commit-the-build): a marker written into
 them would be wiped by the next build, so the decision is marked at its source (`.gitignore`,
@@ -152,11 +223,10 @@ them would be wiped by the next build, so the decision is marked at its source (
 
 | Artifact | Generated by |
 |---|---|
-| `insights/www/insights.html` | `yarn copy-html-entry` from the vite output; its asset hashes change at every build |
-| `insights/www/insights_v2.html` | `yarn copy-html-entry2`, the legacy v2 entry, same |
+| `insights/www/_insights.html` | `yarn copy-html-entry` from the vite output; its asset hashes change at every build |
 
-**Two DocType JSON now diverge** (2026-09-04, security pass — see the two rows
-above). They do not need to become Custom Fields: both changes are a fieldtype and
+**One DocType JSON now diverges** (2026-09-04, security pass — see the row above;
+the v2 `Insights Data Source` JSON went with the doctype at the 2026-12-12 merge). They do not need to become Custom Fields: both changes are a fieldtype and
 a permlevel on fields that already exist, and one of the two is a change upstream
 has itself made since. The migration that goes with them —
 `insights.insights.doctype.insights_data_source_v3.patches.encrypt_data_source_secrets`
@@ -215,6 +285,8 @@ from commit `19cca75b`; it was left as it stands — the tool matches on `////`,
 and rewriting the line would have made this pass non-comment-only.
 
 ### Merge forecast — `upstream/develop`, measured 2026-09-04 (historical: the fork merged `version-3` instead)
+
+> History, like the three sections after it: the conflict counts, `helpers.ts`, `NumberChart.vue` and the two `www` artifacts below describe 2026-09. See the 2026-12-12 record for the present state.
 
 Upstream is **1041 commits** ahead of BASE and touches **952 files**; we touch
 247 (216 of them the committed build output). **22 files are touched on both
@@ -302,3 +374,16 @@ truncated it (see the commit that restored it). It says the same thing as the
 bot wrote is a marker somebody may go looking for.
 
 - `insights/insights/doctype/insights_data_source_v3/insights_data_source_v3.json` — added `"permlevel": 1` to the `http_headers` and `api_custom_headers` fields — both carry credentials (DuckDB fetch `Authorization` header, REST API custom headers) on a doctype readable by every Insights User, so they are locked down like `connection_string`, matching upstream's classification of all four fields as credentials (7e711e98 "fix(security): the two header fields are credentials too")
+
+## Contracts
+
+The decisions an upstream merge must not undo. `scripts/fork_contracts.py` of `bvisible/neoffice-ci` (job
+`contracts` of `fork-markers.yml`) reads this table at every push; red means upstream took one back.
+
+| Contract | Rule | Pattern | Why |
+|---|---|---|---|
+| `insights/permissions.py` | present | `reads_as_guest` | #1195: a portal account reads what an anonymous visitor reads, never more |
+| `insights/permissions.py` | present | `def deny_without_insights_role` | #1195: a workbook is not read by an account without an Insights role |
+| `insights/insights/doctype/insights_workbook/insights_workbook.py` | present | `deny_without_insights_role` | #1195: the workbook has no visibility, so its controller carries the rule |
+| `frontend/src2/App.vue` | present | `NeoCockpitInsightsSidebar` | ADR-015: the shared Neoffice chrome on every surface |
+| `.gitignore` | absent | `^insights/public/frontend\s*$` | commit-the-build: re-ignoring the SPA empties the fleet's front |

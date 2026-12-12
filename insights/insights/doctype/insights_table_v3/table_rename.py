@@ -1,6 +1,6 @@
 """Move a `Insights Table v3` record on to another spelling of the table it names.
 
-Every referrer names a table by the string the record stores, so a rename has to carry
+Every referrer names a table by the string the record stores, so a rename has to take
 the queries, the references, the links, the grants and the imported copy with it. See
 `InsightsDataSourcev3.table_identity` for why the spelling changes at all.
 
@@ -12,11 +12,13 @@ import frappe
 
 import insights
 from insights.insights.doctype.insights_table_v3.insights_table_v3 import get_table_name
+from insights.utils import json_like
 
 # How a person asked for the table to be imported. A merge keeps these whatever happens to
 # the Data Store copy. Nothing else holds them, and only a person can type them again.
 IMPORT_SETTINGS_FIELDS = (
     "sync_mode",
+    "sync_schedule",
     "sync_from",
     "sync_cursor_column",
     "sync_primary_key_column",
@@ -175,7 +177,7 @@ def move_grants(old_name: str, new_name: str) -> None:
     """Point the grants of `old_name` at `new_name`, dropping the ones already there.
 
     A grant is an `Insights Resource Permission` row a team holds against the record, and
-    it carries that team's row restrictions. Deleting the rows instead would revoke the
+    it holds that team's row restrictions. Deleting the rows instead would revoke the
     table from every team that reads it.
     """
     granted_to = frappe.get_all(
@@ -217,7 +219,7 @@ def rename_warehouse_table(data_source: str, old_table: str, new_table: str) -> 
             db.raw_sql(f"ALTER TABLE {old_name} RENAME TO {new_name}")
         return True
     except Exception:
-        return False
+        return False  # nosemgrep - the caller marks the table for a fresh import
 
 
 def drop_warehouse_table(data_source: str, table: str) -> None:
@@ -225,8 +227,7 @@ def drop_warehouse_table(data_source: str, table: str) -> None:
 
     `WarehouseTable.drop` waits on the write lock. A Table Import holds that lock for its
     whole run. A rename that raised here would roll back the records it already moved. An
-    undropped table costs disk until someone removes it. A half-renamed set of records
-    cannot be recovered at all.
+    undropped table is harmless, because `drop_orphan_warehouse_tables` collects it.
     """
     try:
         insights.warehouse.get_table(data_source, table).drop()
@@ -236,22 +237,24 @@ def drop_warehouse_table(data_source: str, table: str) -> None:
 
 def update_queries(data_source: str, renames: dict[str, str]) -> None:
     """Rewrite the table names referenced by the source/join/union operations of every query."""
-    queries = frappe.get_all(
-        "Insights Query v3",
-        filters={"operations": ["like", "%table_name%"]},
-        fields=["name", "operations"],
+    Query = frappe.qb.DocType("Insights Query v3")
+    queries = (
+        frappe.qb.from_(Query)
+        .select(Query.name, Query.operations)
+        .where(json_like(Query.operations, "%table_name%"))
+        .run()
     )
 
     updates = {}
-    for query in queries:
-        operations = frappe.parse_json(query.operations)
+    for name, operations in queries:
+        operations = frappe.parse_json(operations)
         if not operations:
             continue
 
         if not rewrite_table_names(operations, data_source, renames):
             continue
 
-        updates[query.name] = {"operations": frappe.as_json(operations)}
+        updates[name] = {"operations": frappe.as_json(operations)}
 
     frappe.db.bulk_update("Insights Query v3", updates, update_modified=False)
 
@@ -296,7 +299,7 @@ def update_table_links(data_source: str, renames: dict[str, str]) -> None:
 def rename_column_values(doctype: str, data_source: str, field: str, renames: dict[str, str]) -> None:
     """Rewrite `field` from every old name to its new one, in a single statement.
 
-    Every row holding a given old name takes the same new one, so the rows themselves carry
+    Every row holding a given old name takes the same new one, so the rows themselves hold
     nothing a rename needs. `frappe.db.bulk_update` matches by document name, so it would
     have to read them all first — and an import log keeps a row per import forever.
     """

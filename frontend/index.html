@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-gray-100">
+<html lang="en" translate="no" class="h-full bg-surface-gray-2">
 	<head>
 		<meta charset="UTF-8" />
 		<link rel="icon" href="/favicon.png" />
@@ -17,17 +17,30 @@
 				document.head.appendChild(l);
 			})();
 		</script>
+		<script>
+			// Apply the saved theme before first paint to avoid a flash; useTheme()
+			// in main.ts re-affirms this. Keep the 'theme' key/default in sync.
+			try {
+				var t = localStorage.getItem('theme') || 'light'
+				var resolved =
+					t === 'system'
+						? window.matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light'
+						: t
+				document.documentElement.setAttribute('data-theme', resolved)
+			} catch (e) {}
+		</script>
 	</head>
 	<body class="h-full">
 		<div id="app" class="h-full"></div>
 		<div id="modals"></div>
 		<div id="popovers"></div>
 		<!-- //// Neoffice — this page's build output is COMMITTED to the repo
-		     //// (insights/www/insights.html + insights/public/frontend/), which
+		     //// (insights/www/_insights.html + insights/public/frontend/), which
 		     //// upstream gitignores and rebuilds on every instance. Our 2 GB
 		     //// instances OOM on that build. Keep this comment: vite copies it
 		     //// verbatim, so it is the marker the committed artifact carries. -->
-		<!-- <script type="module" src="/src/main.js"></script> -->
 		<script type="module" src="/src2/main.ts"></script>
 	</body>
 </html>

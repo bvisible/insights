@@ -1,25 +1,13 @@
 <script setup lang="ts">
-import {
-	CircleUser,
-	DatabaseZap,
-	KeyRound,
-	PackageOpen,
-	SettingsIcon,
-	Users,
-} from 'lucide-vue-next'
+import { Building2, CircleUser, DatabaseZap, KeyRound, SettingsIcon, Users } from 'lucide-vue-next'
 import { defineAsyncComponent, shallowRef, watch } from 'vue'
 import TabbedSidebarLayout, { Tab, TabGroup } from '../components/TabbedSidebarLayout.vue'
-import session from '../session'
+import { useIsMobile } from '../composables/useIsMobile'
 import { __ } from '../translation'
-import { settingsTab } from './settings'
 
 const showDialog = defineModel({ required: true, default: false })
-
-// The migrator writes documents, so it is admin-only - the endpoints gate on it
-// too. A site with no v2 rows has nothing to migrate, so the tab stays out of
-// the way rather than offering an empty list.
-const showMigration = session.user.is_admin && session.user.is_v2_instance
-
+// the label of the tab to open on
+const props = defineProps<{ tab?: string }>()
 const tabGroups: TabGroup[] = [
 	{
 		groupLabel: __('Account'),
@@ -59,38 +47,25 @@ const tabGroups: TabGroup[] = [
 				icon: DatabaseZap,
 				component: defineAsyncComponent(() => import('./DataStoreSettings.vue')),
 			},
-			...(showMigration
-				? [
-						{
-							key: 'v2-migration',
-							label: __('Migrate from v2'),
-							icon: PackageOpen,
-							component: defineAsyncComponent(
-								() => import('./V2MigrationSettings.vue'),
-							),
-						},
-				  ]
-				: []),
 		],
 	},
 ]
-const activeTab = shallowRef<Tab>(tabGroups[0].tabs[0])
-
-// The v2 callout opens settings straight on the migration tab.
+const tabs = tabGroups.flatMap((group) => group.tabs)
+// a phone opens on the list of tabs, unless the caller names one
+const isMobile = useIsMobile()
+const activeTab = shallowRef<Tab | undefined>(
+	tabs.find((tab) => tab.label === props.tab) ?? (isMobile.value ? undefined : tabs[0]),
+)
+// a desktop always shows a tab, also when the window was a phone's at first
 watch(showDialog, (open) => {
-	if (!open || !settingsTab.value) return
-	const wanted = tabGroups
-		.flatMap((group) => group.tabs)
-		.find((tab) => tab.key === settingsTab.value)
-	if (wanted) activeTab.value = wanted
-	settingsTab.value = ''
+	if (open && !activeTab.value && !isMobile.value) activeTab.value = tabs[0]
 })
 </script>
 
 <template>
-	<Dialog v-model="showDialog" :options="{ size: '4xl' }">
-		<template #body>
-			<div class="relative flex text-base" :style="{ height: 'calc(100vh - 12rem)' }">
+	<Dialog v-model:open="showDialog" size="4xl" bare>
+		<template #default>
+			<div class="relative flex h-[calc(100vh-12rem)] text-base max-sm:h-[calc(90dvh-1rem)]">
 				<TabbedSidebarLayout
 					:title="__('Settings')"
 					:tabs="tabGroups"

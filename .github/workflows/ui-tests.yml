@@ -1,0 +1,211 @@
+# Not `playwright.yml`. That path carries a workflow the repository disabled by
+# hand, and GitHub keeps that state against the path, not the contents — a
+# rewrite there is never dispatched. `frappe/wiki` uses this name too.
+name: UI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: Playwright workers
+        default: '4'
+      repeat:
+        description: Runs of each flow, to surface a flake
+        default: '1'
+
+concurrency:
+  group: ui-${{ github.event_name }}-${{ github.event.number || github.ref }}-${{ inputs.workers }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    name: UI
+    env:
+      BENCH_PATH: /home/runner/pilot/benches/frappe-bench
+      SITE_NAME: insights.test
+      SITE_URL: http://insights.test:8000
+      DB_ROOT_PASSWORD: root
+      ADMIN_PASSWORD: frappe
+      FRAPPE_BRANCH: version-16
+
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=2s --health-retries=3
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          check-latest: true
+
+      - name: Add the site to hosts
+        run: echo "127.0.0.1 $SITE_NAME" | sudo tee -a /etc/hosts
+
+      - name: Cache pip and uv
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/uv
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/*requirements.txt', '**/pyproject.toml', '**/setup.py', '**/setup.cfg') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+            ${{ runner.os }}-
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
+
+      - uses: actions/cache@v4
+        id: yarn-cache
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('frontend/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Setup Pilot
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/frappe/pilot/develop/install.sh | sh -s -- --ci
+          export PATH="$HOME/pilot/bin:$HOME/.local/bin:$PATH"
+          printf '%s\n' "$HOME/pilot/bin" "$HOME/.local/bin" >> "$GITHUB_PATH"
+          pilot new frappe-bench --frappe-branch "$FRAPPE_BRANCH"
+          pilot -b frappe-bench set-bench-config admin_allow_site_to_pilot_communication false
+          pilot -b frappe-bench set-bench-config mariadb_existing true
+          pilot -b frappe-bench set-bench-config mariadb_host 127.0.0.1
+          pilot -b frappe-bench set-bench-config mariadb_port 3306
+          pilot -b frappe-bench set-bench-config mariadb_admin_user root
+          pilot -b frappe-bench set-bench-config mariadb_password "$DB_ROOT_PASSWORD"
+          # Lite mode restarts the server after 5000 requests; the e2e suite makes about 10000, and a request during the restart is refused.
+          sed -i 's/^restart_after_requests = .*/restart_after_requests = 0/' "$BENCH_PATH/bench.toml"
+          grep -qx 'restart_after_requests = 0' "$BENCH_PATH/bench.toml"
+          pilot -b frappe-bench init
+          printf '[client]\nskip-ssl\n' > ~/.my.cnf
+          mariadb --host 127.0.0.1 --port 3306 -u root -p"$DB_ROOT_PASSWORD" -e "SET GLOBAL character_set_server = 'utf8mb4'"
+          mariadb --host 127.0.0.1 --port 3306 -u root -p"$DB_ROOT_PASSWORD" -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+
+      - name: Install Insights
+        working-directory: ${{ env.BENCH_PATH }}
+        run: |
+          uv pip install --python env/bin/python -e "apps/frappe[test]"
+          pilot get-app "$GITHUB_WORKSPACE" --branch "$GITHUB_SHA" --skip-assets
+        env:
+          CI: "Yes"
+
+      - name: Start Pilot
+        run: |
+          pilot -b frappe-bench start > "$RUNNER_TEMP/pilot.log" 2>&1 &
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:7000/api/v1/health
+
+      - name: Create and Build Site
+        working-directory: ${{ env.BENCH_PATH }}
+        run: |
+          pilot new-site "$SITE_NAME" --admin-password "$ADMIN_PASSWORD" --apps frappe insights --skip-assets
+          # Never prebuilt: e2e must exercise this checkout's frontend + islands, not a download.
+          pilot build --apps insights --force
+        env:
+          CI: "Yes"
+
+      - name: Run unit tests
+        working-directory: ${{ env.BENCH_PATH }}/apps/insights/frontend
+        run: yarn test
+
+      - name: Configure and Start Site Services
+        working-directory: ${{ env.BENCH_PATH }}
+        run: |
+          pilot frappe --site "$SITE_NAME" set-config allow_tests 1 --parse
+          pilot frappe --site "$SITE_NAME" set-config host_name "$SITE_URL"
+          # Not optional. See "Raise the background job ceiling" in
+          # frontend/e2e/AGENTS.md for what a full queue does to a run.
+          pilot frappe --site "$SITE_NAME" set-config max_queued_jobs 100000 --parse
+          # A Table Import runs on the `long` queue; dedicate a worker so the
+          # default worker's teardown backlog cannot starve it.
+          pilot frappe worker --queue long > "$RUNNER_TEMP/long_worker.log" 2>&1 &
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors \
+            --output /dev/null "$SITE_URL/api/method/ping"
+
+      # Seeding runs after the site is up, not before: `update_progress`
+      # publishes realtime, and redis must be listening, so seeding first dies
+      # on `Error 111 connecting to 127.0.0.1:11000`.
+      #
+      # The suite reads the demo dataset and asserts on its exact row counts, so
+      # the Data Source has to exist before any test runs. `CI` makes
+      # `insights.setup.demo` generate the deterministic dataset from
+      # `insights/setup/demo_data/spec.py` instead of downloading the production
+      # one. This also creates the seeded "Order Analysis" Workbook.
+      - name: Seed the demo Data Source
+        working-directory: ${{ env.BENCH_PATH }}
+        run: pilot frappe --site "$SITE_NAME" execute insights.setup.setup_wizard.setup_demo_data
+        env:
+          CI: "Yes"
+
+      - name: Install Playwright
+        working-directory: ${{ env.BENCH_PATH }}/apps/insights/frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: ${{ env.BENCH_PATH }}/apps/insights/frontend
+        run: npx playwright test --workers=${{ inputs.workers || 4 }} --repeat-each=${{ inputs.repeat || 1 }}
+        env:
+          CI: "Yes"
+          E2E_BASE_URL: ${{ env.SITE_URL }}
+          E2E_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
+
+      - name: Upload the Playwright report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: ${{ env.BENCH_PATH }}/apps/insights/frontend/playwright-report/
+          retention-days: 7
+
+      - name: Upload failure traces
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: ${{ env.BENCH_PATH }}/apps/insights/frontend/test-results/
+          retention-days: 7
+
+      - name: Show the site logs on failure
+        if: failure()
+        working-directory: ${{ env.BENCH_PATH }}
+        run: |
+          cat "$RUNNER_TEMP/pilot.log" || true
+          cat "$RUNNER_TEMP/long_worker.log" || true
+          cat logs/*.log || true
+          cat sites/"$SITE_NAME"/logs/*.log || true

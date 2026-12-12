@@ -176,12 +176,16 @@ insights/docs/current
 # //// Neoffice — un-ignored on purpose. Upstream ignores the vite output because
 # //// every instance runs `yarn build` itself; our 2 GB instances OOM on that
 # //// build, so the artifact is committed here and the fleet pulls it ready-made
-# //// (commit-the-build). Re-ignoring these three paths empties the fleet's SPA.
+# //// (commit-the-build). Re-ignoring the first two paths below empties the fleet's SPA.
 # 2026-05-07 (NORA #28) — frontend build outputs are committed on this branch.
 # See docs/COMMIT-BUILD-PATTERN.md in neoffice-devops.
 # insights/public/frontend
-# insights/www/insights.html
-# insights/www/insights_v2.html
+# insights/www/_insights.html
+# //// Neoffice — upstream ignores these two names, which builds before v3.50 wrote and which
+# //// a leftover one would stop `bench update`. We tracked them (the committed build), so the
+# //// merge deletes them and the CI build now commits `_insights.html` under the new name.
+insights/www/insights.html
+insights/www/insights_v2.html
 .nyc_output
 coverage/
 
@@ -194,6 +198,7 @@ todo
 frontend/package-lock.json
 .opencode/package-lock.json
 frontend/components.d.ts
-docs/
+
+# Browser sessions and CSRF tokens the Playwright setup project writes
+frontend/e2e/.auth/
 scripts/
-.claude/

@@ -20,6 +20,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import session from '../session'
+import { __ } from '../translation'
 
 // get_user_info is refused to such an account, so has_desk_access is often unknown here: the `system_user` cookie
 // frappe sets at sign-in (« yes » for a desk user) says it too.

@@ -1,7 +1,10 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
+from urllib.parse import quote
+
 import frappe
+from frappe.rate_limiter import rate_limit
 from frappe.utils import split_emails, validate_email_address
 from frappe.utils.user import get_users_with_role
 
@@ -12,10 +15,12 @@ from insights.insights.doctype.insights_team.insights_team import (
 from insights.insights.doctype.insights_team.insights_team import is_admin
 from insights.insights.doctype.insights_user_invitation.insights_user_invitation import (
     get_invitation_by_key,
+    refuse_standard_users,
 )
 from insights.permissions import get_insights_users
+from insights.utils import get_app_url
 
-# the roster is a directory to share from, so it carries what a picker shows
+# the roster is a directory to share from, so it includes what a picker shows
 # and nothing else
 USER_FIELDS = ["name", "full_name", "email", "last_active", "user_image", "enabled"]
 
@@ -45,7 +50,7 @@ def get_users(search_term: str | None = None):
 
     or_filters = {}
     if search_term:
-        # a name or an address, not both - the picker offers "search by name or
+        # a name or an address, not both - the picker shows "search by name or
         # email", so a match on either is a hit
         or_filters = {
             "full_name": ["like", f"%{search_term}%"],
@@ -99,6 +104,23 @@ def get_users(search_term: str | None = None):
 
 
 @insights_whitelist()
+def get_roles():
+    """Roles a writer can name at the `Roles` visibility level.
+
+    The picker lists what the server accepts: `UNNAMEABLE_ROLES` is where the
+    rule lives, and `validate_visibility` is what enforces it.
+    """
+    from insights.permissions import UNNAMEABLE_ROLES
+
+    return frappe.get_all(
+        "Role",
+        filters={"disabled": 0, "name": ["not in", UNNAMEABLE_ROLES]},
+        pluck="name",
+        order_by="name asc",
+    )
+
+
+@insights_whitelist()
 def get_teams(search_term: str | None = None):
     teams = frappe.get_list(
         "Insights Team",
@@ -112,6 +134,9 @@ def get_teams(search_term: str | None = None):
             "creation",
         ],
     )
+    # the queries below match on `IN (...)`, which an empty list makes invalid SQL
+    if not teams:
+        return []
 
     members = frappe.get_all(
         "Insights Team Member",
@@ -218,8 +243,8 @@ def add_insights_user(user: str):
     raise NotImplementedError
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep - an invitee follows this link before they have
-# an account, so it cannot require a session
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep - an invitee has no account yet, so no session  # fmt: skip
+@rate_limit(limit=10, seconds=60)
 def accept_invitation(key: str):
     if not key:
         frappe.throw("Invalid or expired key")
@@ -229,7 +254,9 @@ def accept_invitation(key: str):
         frappe.throw("Invalid or expired key")
 
     invitation = frappe.get_doc("Insights User Invitation", invitation_name)
-    account_was_created = invitation.accept()
+    user, account_was_created = invitation.accept()
+    # the mailed link is a GET, and Frappe rolls back a GET unless asked to commit
+    frappe.local.flags.commit = True
     invitation.reload()
 
     if invitation.status != "Accepted":
@@ -240,14 +267,14 @@ def accept_invitation(key: str):
     if not account_was_created:
         # the address already had an account. The invitation grants it access to
         # Insights; signing in is for the account holder to do. The login page
-        # carries them the rest of the way, so the link still ends in Insights.
-        frappe.local.response["location"] = "/login?redirect-to=/insights"
+        # takes them the rest of the way, so the link still ends in Insights.
+        frappe.local.response["location"] = f"/login?redirect-to={quote(get_app_url())}"
         return
 
     # a new account has no password yet, so the invitation link is how the
     # invitee gets in the first time
-    frappe.local.login_manager.login_as(invitation.email)
-    frappe.local.response["location"] = "/insights"
+    frappe.local.login_manager.login_as(user)
+    frappe.local.response["location"] = get_app_url()
 
 
 @insights_whitelist(role="Insights Admin", methods=["POST"])
@@ -270,6 +297,8 @@ def invite_users(emails: str):
     )
 
     new_invites = list(set(email_list) - set(existing_invites))
+    # before the loop: each insert mails its key at once
+    refuse_standard_users(new_invites)
     for email in new_invites:
         invite = frappe.new_doc("Insights User Invitation")
         invite.email = email
@@ -278,12 +307,20 @@ def invite_users(emails: str):
 
 @insights_whitelist()
 def update_user(email: str, fields: dict):
-    if frappe.session.user != email and not is_admin(frappe.session.user):
+    if email == frappe.db.get_value("User", frappe.session.user, "email"):
+        user_id = frappe.session.user
+    else:
+        user_id = (
+            frappe.db.get_value("User", {"email": email, "name": ("not in", frappe.STANDARD_USERS)})
+            or frappe.db.get_value("User", {"email": email})
+            or email
+        )
+    if frappe.session.user != user_id and not is_admin(frappe.session.user):
         frappe.throw("Not permitted to update another user's profile", frappe.PermissionError)
 
     first_name, last_name = fields.get("first_name"), fields.get("last_name")
 
-    user = frappe.get_doc("User", email)
+    user = frappe.get_doc("User", user_id)
     if first_name:
         user.first_name = first_name
     if last_name:

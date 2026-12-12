@@ -10,8 +10,7 @@ on:
       - 'frontend/**'
       - '!**/node_modules/**'
       - '!insights/public/frontend/**'
-      - '!insights/www/insights.html'
-      - '!insights/www/insights_v2.html'
+      - '!insights/www/_insights.html'
 
 permissions:
   contents: write
@@ -30,23 +29,35 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: ${{ github.ref }}
 
+      # //// Neoffice — Node 22: the frontend needs 20.19 or later since v3.52 (vite 8, rolldown).
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: yarn
           cache-dependency-path: frontend/yarn.lock
+
+      # //// Neoffice — `@framework/ui` links to `../../frappe/ui` (frontend/package.json), so the build
+      # //// needs a checkout of OUR frappe beside this repository, the `ui` folder only. Our frappe
+      # //// `version-15` ships the pieces the app imports (telemetry, TrialBanner, Filter); it has no
+      # //// desk islands, which `yarn build:islands` detects and skips.
+      - name: Check out frappe's UI package
+        run: |
+          git clone --depth 1 --branch version-15 --filter=blob:none --sparse https://github.com/bvisible/frappe ../frappe
+          git -C ../frappe sparse-checkout set ui
 
       - name: Install
         run: cd frontend && yarn install --frozen-lockfile
 
       - name: Build
-        run: cd frontend && yarn build
+        run: cd frontend && yarn build && yarn build:islands
 
       - name: Commit artifacts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add insights/public/frontend insights/www/insights.html insights/www/insights_v2.html
+          # //// Neoffice — `-A` so the files of a previous build that this one no longer writes are removed;
+          # //// the entry page is `_insights.html` since v3.52 (it was insights.html and insights_v2.html).
+          git add -A insights/public/frontend insights/www/_insights.html
           if git diff --cached --quiet; then
             echo "No artifact changes to commit"
             exit 0

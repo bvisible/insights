@@ -12,11 +12,9 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils.password import get_decrypted_password
 
 from insights.api import check_stored_document, run_doc_method
-from insights.insights.doctype.insights_data_source_v3 import ibis_utils
 from insights.insights.doctype.insights_data_source_v3.connectors.postgresql import (
     quote_dsn_credentials,
 )
-from insights.insights.doctype.insights_team import insights_team
 from insights.permissions import InsightsPermissions
 
 TEST_USER = "_test_insights_security@yopmail.com"
@@ -201,81 +199,22 @@ class TestInsightsSecurity(FrappeTestCase):
             frappe.get_doc("Insights Query v3", mine.name).export()
 
     # ------------------------------------------------------------------ F7a
-    def restrict_tables(self, *restricted: str):
-        """Pretend `restricted` are Insights tables carrying a restriction, and
-        record every table check_table_permission() is asked about."""
-        checked = []
-        test = self
-
-        class _Patch:
-            def __enter__(_self):
-                _self.saved = (
-                    ibis_utils.is_insights_table,
-                    ibis_utils.get_restricted_table_sql,
-                    insights_team.check_table_permission,
-                )
-                ibis_utils.is_insights_table = lambda ds, name: name in restricted
-                ibis_utils.get_restricted_table_sql = lambda ds, name, dialect: (
-                    f"SELECT * FROM `{name}` WHERE `owner` = 'x'" if name in restricted else None
-                )
-                insights_team.check_table_permission = lambda ds, name, **kw: checked.append(name)
-                return checked
-
-            def __exit__(_self, *exc):
-                (
-                    ibis_utils.is_insights_table,
-                    ibis_utils.get_restricted_table_sql,
-                    insights_team.check_table_permission,
-                ) = _self.saved
-
-        test.addCleanup(lambda: None)
-        return _Patch()
-
-    def test_upstream_still_drops_tables_named_like_a_cte(self):
-        """F7a canary - the reason check_cte_shadowing() exists. When this fails,
-        upstream resolves CTE names itself: drop the guard and these tests."""
+    # //// Neoffice — F7a (a CTE named after a table hid that table from the permission check) is
+    # //// fixed upstream since v3.52: `real_table_refs()` reads each CTE only inside its own query
+    # //// block. Our guard check_cte_shadowing() and its four tests are gone; this one stays as the
+    # //// canary that says when upstream loses the fix again.
+    def test_a_cte_named_after_a_table_still_binds_that_table(self):
         from insights.insights.query_utils import extract_sql_table_refs
 
         refs = extract_sql_table_refs(
             "WITH tabUser AS (SELECT * FROM tabUser) SELECT * FROM tabUser", dialect="mysql"
         )
-        self.assertEqual(refs, [], "upstream now sees the shadowed table")
+        self.assertEqual([ref.name for ref in refs], ["tabUser"], "the shadowed table has no binding")
 
-    def test_raw_sql_checks_permission_on_a_table_a_cte_is_named_after(self):
-        """F7a - a CTE named after a table hid that table from the permission
-        check: the table set was empty, so nothing was checked."""
-        with self.restrict_tables("tabUser") as checked:
-            ibis_utils.is_insights_table = lambda ds, name: name == "tabUser"
-            ibis_utils.get_restricted_table_sql = lambda ds, name, dialect: None
-            ibis_utils.check_cte_shadowing(
-                "Site DB", "WITH tabUser AS (SELECT * FROM tabUser) SELECT * FROM tabUser", "mysql"
-            )
-
-        self.assertEqual(checked, ["tabUser"], "the shadowed table must still be checked")
-
-    def test_raw_sql_refuses_a_cte_shadowing_a_restricted_table(self):
-        """F7a - `WITH tabUser AS (SELECT * FROM tabUser) SELECT * FROM tabUser`
-        left no table to bind, so no restriction was applied: the raw SQL reached
-        the backend untouched."""
-        with self.restrict_tables("tabUser") as checked:
-            with self.assertRaises(frappe.PermissionError):
-                ibis_utils.check_cte_shadowing(
-                    "Site DB",
-                    "WITH tabUser AS (SELECT * FROM tabUser) SELECT * FROM tabUser",
-                    "mysql",
-                )
-
-        self.assertEqual(checked, ["tabUser"], "the shadowed table must still be checked")
-
-    def test_raw_sql_allows_a_cte_that_shadows_nothing(self):
-        """F7a - the guard must not cost a legitimate CTE its name: a CTE named
-        after no table passes, and the table it reads is left to the bindings."""
-        with self.restrict_tables("tabUser") as checked:
-            ibis_utils.check_cte_shadowing(
-                "Site DB", "WITH helper AS (SELECT * FROM tabUser) SELECT * FROM helper", "mysql"
-            )
-
-        self.assertEqual(checked, [], "nothing is shadowed, so the guard has nothing to check")
+        refs = extract_sql_table_refs(
+            "WITH helper AS (SELECT * FROM tabUser) SELECT * FROM helper", dialect="mysql"
+        )
+        self.assertEqual([ref.name for ref in refs], ["tabUser"], "the CTE itself is not a table")
 
     # ------------------------------------------------------------------ F1
     def test_data_source_secrets_are_password_fields(self):
@@ -288,9 +227,7 @@ class TestInsightsSecurity(FrappeTestCase):
             self.assertEqual(field.fieldtype, "Password", f"{fieldname} must be a Password field")
             self.assertEqual(field.permlevel, 1, f"{fieldname} must sit above permlevel 0")
 
-        v2 = frappe.get_meta("Insights Data Source")
-        self.assertEqual(v2.get_field("connection_string").fieldtype, "Password")
-        self.assertEqual(v2.get_field("connection_string").permlevel, 1)
+        # The v2 `Insights Data Source` doctype went with the v2 app at the 2026-12-12 merge: nothing left to pin.
 
     def test_saving_a_data_source_encrypts_its_connection_string(self):
         """F1 - the value must leave the table: `__Auth` holds it encrypted and the

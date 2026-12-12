@@ -2,7 +2,11 @@
      //// conventions of this fork and the commit-the-build pipeline. Upstream develop
      //// ships a CLAUDE.md of its own (a symlink to AGENTS.md); if the fork ever
      //// follows develop again, keep this file and import theirs with @AGENTS.md.
-     //// (Rewritten in English at the 2026-09-24 merge; it was in French.) -->
+     //// (Rewritten in English at the 2026-09-24 merge; it was in French.)
+     //// At the 2026-12-12 merge (v3.52.1) upstream's version-3 gained a CLAUDE.md of its
+     //// own, a symlink to AGENTS.md: we keep this regular file and import theirs below. -->
+
+@AGENTS.md
 
 # Neoffice fork conventions
 
@@ -12,8 +16,9 @@
 - **Upstream (read only):** `upstream` → https://github.com/frappe/insights.git,
   branch **`version-3`** (the release line; `version-3-hotfix` feeds it).
 - Always push to `origin`, never to `upstream`.
-- Sync: `git fetch upstream && git merge upstream/version-3` on a
-  `merge/upstream-version-3-<date>` branch, test on osiris, then fast-forward `version-15`.
+- Sync: merge `upstream/version-3` entirely, never by cherry-picking (skill `upstream-merge`
+  of neoffice-devops: `git merge-tree --write-tree`, then a two-parent commit on `version-15`),
+  then test on osiris. No side branch (the fleet has a single branch).
 - `NEOFFICE_FORK_MARKERS.md` lists every `////` marker and what to do with it at the next
   merge. Every change to upstream code carries a `//// Neoffice — <why>` marker.
 
@@ -43,12 +48,14 @@ desk-side nudge, which is small).
 
 ### Paths
 
-- Frontend source: `frontend/` (the v3 app in `frontend/src2/`, the legacy v2 app in
-  `frontend/src/`)
+- Frontend source: `frontend/` (the v3 app in `frontend/src2/`; the legacy v2 app is gone since v3.52)
 - Vite artifacts (committed): `insights/public/frontend/`
-- SPA HTML entries (committed): `insights/www/insights.html` and `insights/www/insights_v2.html`,
-  committed together: both are rewritten by every build.
-- Root build script: `cd frontend && yarn build` → `copy-html-entry` + `copy-html-entry2`.
+- SPA HTML entry (committed): `insights/www/_insights.html` (the build copies it there; before
+  v3.50 it was `insights.html` and `insights_v2.html`, which `.gitignore` now ignores).
+- Root build script: `cd frontend && yarn build` → `vite build` + `copy-html-entry`.
+- The build needs Node 20.19 or later and a checkout of our frappe `version-15` beside this
+  repository (`../frappe`): `frontend/package.json` links `@framework/ui` to `../../frappe/ui`.
+  `.github/workflows/build-frontend.yml` does both.
 
 ### Forcing a local rebuild (on a workstation, never on a server)
 

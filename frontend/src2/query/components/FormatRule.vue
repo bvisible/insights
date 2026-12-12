@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { DatePicker } from 'frappe-ui'
-import { computed, onMounted, watch } from 'vue'
+import { useChartTokens } from 'frappe-ui/charts'
+import { computed, onMounted, ref, watch } from 'vue'
 import FormControl from '../../components/FormControl.vue'
+import NumberInput from '../../components/NumberInput.vue'
 import RadioGroup from '../../components/ui/Radio.vue'
 import RadioGroupItem from '../../components/ui/RadioGroupItem.vue'
 import { flattenOptions } from '../../helpers'
@@ -10,20 +12,27 @@ import { column } from '../helpers'
 import { __ } from '../../translation'
 import {
 	cell_rules,
+	change_rules,
 	color_scale,
 	ConditionalOperator,
+	data_bars,
 	date_rules,
 	DateOperator,
+	DEFAULT_DEVIATION_THRESHOLDS,
+	deviation_rules,
+	DeviationBaseline,
 	FormattingMode,
+	FormatType,
 	rank_rules,
 	RankOperator,
 	text_rules,
 	TextOperator,
 } from './formatting_utils'
+import { colorScaleDirection, deviationFill, magnitudeScale } from './formatting_colors'
 const format = defineModel<FormattingMode>({ required: true })
 const props = defineProps<{
 	columnOptions: ColumnOption[] | GroupedColumnOption[]
-	formatMode: 'cell_rules' | 'color_scale'
+	formatMode: FormatType
 }>()
 
 onMounted(() => {
@@ -42,17 +51,45 @@ watch(
 			const ruleType = getRuleTypeForColumn(currentColumn.column_name)
 			createNewFormat(ruleType, currentColumn.column_name)
 		} else {
-			const newFormat: color_scale = {
-				mode: 'color_scale',
-				column: currentColumn,
-				colorScale: colorScaleOptions[0].value,
-				scaleScope: 'global',
-				value: undefined,
-			}
-			format.value = newFormat
+			format.value = newScaleFormat(newMode, currentColumn)
 		}
 	},
 )
+
+/** A fresh format of one of the modes that colors a column as a whole. */
+function newScaleFormat(
+	mode: Exclude<FormatType, 'cell_rules'>,
+	formatColumn: FormattingMode['column'],
+): FormattingMode {
+	if (mode === 'deviation_rules') {
+		const [threshold, strongThreshold] = DEFAULT_DEVIATION_THRESHOLDS
+		return {
+			mode,
+			column: formatColumn,
+			baseline: 'median',
+			threshold,
+			strongThreshold,
+		} satisfies deviation_rules
+	}
+	if (mode === 'data_bars') {
+		return { mode, column: formatColumn } satisfies data_bars
+	}
+	if (mode === 'change_rules') {
+		return {
+			mode,
+			column: formatColumn,
+			against: column(''),
+			show: 'change',
+		} satisfies change_rules
+	}
+	return {
+		mode: 'color_scale',
+		column: formatColumn,
+		colorScale: colorScaleOptions[0].value,
+		scaleScope: 'global',
+		value: undefined,
+	} satisfies color_scale
+}
 
 function getRuleTypeForColumn(
 	columnName: string,
@@ -121,15 +158,14 @@ function onColumnChange(column_name: string) {
 	if (props.formatMode === 'cell_rules') {
 		const ruleType = getRuleTypeForColumn(column_name)
 		createNewFormat(ruleType, column_name)
+	} else if (props.formatMode === 'change_rules') {
+		// The comparison still holds for another column, unless that column is
+		// the one it was compared with.
+		const kept = format.value as change_rules
+		const against = kept.against?.column_name === column_name ? column('') : kept.against
+		format.value = { ...kept, column: column(column_name), against } satisfies change_rules
 	} else {
-		const newFormat: color_scale = {
-			mode: 'color_scale',
-			column: column(column_name),
-			colorScale: colorScaleOptions[0].value,
-			scaleScope: 'global',
-			value: undefined,
-		}
-		format.value = newFormat
+		format.value = newScaleFormat(props.formatMode, column(column_name))
 	}
 }
 
@@ -145,8 +181,8 @@ const columnType = computed(() => {
 const availableColumns = computed(() => {
 	const options = flattenOptions(props.columnOptions) as ColumnOption[]
 
-	// if color scale is selected, filter for numeric columns
-	if (props.formatMode === 'color_scale') {
+	// a scale, a normal and a bar are all read off numbers
+	if (props.formatMode !== 'cell_rules') {
 		return options.filter((option) =>
 			['Decimal', 'Number', 'Integer'].includes(option.data_type),
 		)
@@ -154,6 +190,17 @@ const availableColumns = computed(() => {
 
 	return options
 })
+
+// The column a change is read from is any other number column: the one the
+// change prints in cannot be measured against itself.
+const againstColumns = computed(() =>
+	availableColumns.value.filter((option) => option.value !== format.value.column?.column_name),
+)
+
+const changeShowOptions = [
+	{ label: __('% change'), value: 'change' },
+	{ label: __('Difference'), value: 'delta' },
+]
 
 const highlightColorOptions = [
 	{ label: __('Red'), value: 'red' },
@@ -204,14 +251,21 @@ const rankOperatorOptions = [
 	{ label: __('Below average'), value: 'below_average' as RankOperator },
 ]
 
+// The swatches show the ramp they pick, so the option cannot name a color the
+// scale does not paint. `useChartTokens` needs an element to scope the lookup;
+// an empty ref reads the document, which is where the ramps are defined.
+const { tokens } = useChartTokens(ref<HTMLElement>())
+
 const colorScaleOptions = [
 	{
-		label: __('Red-Green'),
-		value: 'Red-Green',
+		label: __('Higher values'),
+		value: 'ascending',
+		swatches: computed(() => magnitudeScale(tokens.value, 'ascending')),
 	},
 	{
-		label: __('Green-Red'),
-		value: 'Green-Red',
+		label: __('Lower values'),
+		value: 'descending',
+		swatches: computed(() => magnitudeScale(tokens.value, 'descending')),
 	},
 ]
 
@@ -221,17 +275,17 @@ const ruleTypeOptions = computed(() => {
 
 	if (['Decimal', 'Number', 'Integer'].includes(columnType.value || '')) {
 		options.push(
-			{ label: __('Value Rules'), value: 'cell_rules' },
-			{ label: __('Ranking Rules'), value: 'rank_rules' },
+			{ label: __('Value'), value: 'cell_rules' },
+			{ label: __('Rank'), value: 'rank_rules' },
 		)
 	}
 
 	if (['String', 'Text'].includes(columnType.value || '')) {
-		options.push({ label: __('Text Rules'), value: 'text_rules' })
+		options.push({ label: __('Text'), value: 'text_rules' })
 	}
 
 	if (['Date', 'Datetime', 'Time'].includes(columnType.value || '')) {
-		options.push({ label: __('Date Rules'), value: 'date_rules' })
+		options.push({ label: __('Date'), value: 'date_rules' })
 	}
 
 	return options
@@ -264,6 +318,27 @@ function onScaleScopeChange(newScope: 'global' | 'local') {
 		format.value.scaleScope = newScope
 	}
 }
+
+function onBaselineChange(baseline: string) {
+	if (format.value.mode === 'deviation_rules') {
+		format.value.baseline = baseline as DeviationBaseline
+	}
+}
+
+// Each threshold beside the two shades it turns on, above and below normal.
+const deviationThresholds = computed(() =>
+	(['threshold', 'strongThreshold'] as const).map((key, i) => {
+		const strength = (i + 1) as 1 | 2
+		return {
+			key,
+			label: strength === 1 ? __('Light shade') : __('Dark shade'),
+			swatches: [
+				deviationFill('above', strength, tokens.value),
+				deviationFill('below', strength, tokens.value),
+			],
+		}
+	}),
+)
 
 function onHighlightColorChange(newColor: string) {
 	if (format.value.mode === 'cell_rules') {
@@ -314,6 +389,12 @@ const isRankValueRule = computed(() => {
 	return ['top_n', 'bottom_n', 'top_percent', 'bottom_percent'].includes(op)
 })
 
+const isInvalidAgainst = computed(() => {
+	if (props.formatMode !== 'change_rules') return false
+	const against = (format.value as change_rules).against?.column_name
+	return !!(against && !againstColumns.value.find((col) => col.value === against))
+})
+
 const isInvalidColumn = computed(() => {
 	return !!(
 		format.value.column.column_name &&
@@ -324,44 +405,46 @@ const isInvalidColumn = computed(() => {
 
 <template>
 	<div class="flex flex-col gap-1.5 relative">
-		<Autocomplete
-			:label="'Column'"
+		<Combobox
+			:label="__('Column')"
 			:placeholder="__('Column')"
 			:modelValue="format.column?.column_name"
 			:options="availableColumns"
-			@update:modelValue="onColumnChange(typeof $event === 'string' ? $event : $event?.value)"
+			@update:modelValue="onColumnChange($event)"
 		/>
-		<p v-if="isInvalidColumn" class="text-xs text-red-500">Invalid Column</p>
+		<p v-if="isInvalidColumn" class="text-xs text-ink-red-5">
+			{{ __('This column is not in the chart any more. Pick another one.') }}
+		</p>
 	</div>
 
 	<template v-if="!isInvalidColumn">
 		<div v-if="props.formatMode === 'color_scale'" class="w-full flex flex-col gap-4">
 			<div>
-				<h3 class="text-sm text-gray-600 mb-3">Color</h3>
+				<h3 class="text-sm text-ink-gray-5 mb-3">{{ __('Darker shade for') }}</h3>
 				<RadioGroup
 					name="color-scale"
-					:modelValue="(format as color_scale).colorScale"
+					:modelValue="colorScaleDirection((format as color_scale).colorScale)"
 					@update:modelValue="onColorScaleChange($event)"
 				>
-					<RadioGroupItem value="Red-Green" class="[&_label]:w-full">
+					<RadioGroupItem
+						v-for="option in colorScaleOptions"
+						:key="option.value"
+						:value="option.value"
+						class="[&_label]:w-full"
+					>
 						<div class="flex items-center justify-between gap-2 w-full">
-							<span class="text-sm">Red to Green</span>
-							<div class="flex h-2 w-32">
-								<div class="w-1/2 bg-red-400"></div>
-								<div class="w-1/2 bg-red-300"></div>
-								<div class="w-1/2 bg-green-300"></div>
-								<div class="w-1/2 bg-green-500"></div>
-							</div>
-						</div>
-					</RadioGroupItem>
-					<RadioGroupItem value="Green-Red" class="[&_label]:w-full">
-						<div class="flex items-center justify-between gap-2 w-full">
-							<span class="text-sm">Green to Red</span>
-							<div class="flex h-2 w-32">
-								<div class="w-1/2 bg-green-500"></div>
-								<div class="w-1/2 bg-green-300"></div>
-								<div class="w-1/2 bg-red-300"></div>
-								<div class="w-1/2 bg-red-400"></div>
+							<span class="text-sm">{{ option.label }}</span>
+							<!-- the empty slot is shown too: a scale that starts at
+							     nothing should show that it does -->
+							<div
+								class="flex h-2 w-32 overflow-hidden rounded-1 ring-1 ring-outline-gray-1"
+							>
+								<div
+									v-for="(fill, i) in option.swatches.value"
+									:key="i"
+									class="flex-1"
+									:style="{ backgroundColor: fill?.backgroundColor }"
+								></div>
 							</div>
 						</div>
 					</RadioGroupItem>
@@ -370,7 +453,7 @@ const isInvalidColumn = computed(() => {
 
 			<div>
 				<div class="flex items-center gap-2 mb-3">
-					<h3 class="text-sm text-gray-600">Scale Scope</h3>
+					<h3 class="text-sm text-ink-gray-5">{{ __('Compare against') }}</h3>
 				</div>
 				<RadioGroup
 					name="scale-scope"
@@ -379,30 +462,104 @@ const isInvalidColumn = computed(() => {
 				>
 					<RadioGroupItem value="global" class="[&_label]:w-full">
 						<div class="flex flex-col gap-0.5">
-							<span class="text-sm font-medium">Global</span>
-							<span class="text-xs text-gray-500"
-								>Compare across all formatted columns</span
-							>
+							<span class="text-sm-medium">{{ __('All columns with a scale') }}</span>
+							<span class="text-xs text-ink-gray-4">
+								{{ __('One shared range, so the columns read side by side') }}
+							</span>
 						</div>
 					</RadioGroupItem>
 					<RadioGroupItem value="local" class="[&_label]:w-full">
 						<div class="flex flex-col gap-0.5">
-							<span class="text-sm font-medium">Local</span>
-							<span class="text-xs text-gray-500"
-								>Compare within each column independently</span
-							>
+							<span class="text-sm-medium">{{ __('This column only') }}</span>
+							<span class="text-xs text-ink-gray-4">
+								{{ __('The column gets its own range') }}
+							</span>
 						</div>
 					</RadioGroupItem>
 				</RadioGroup>
 			</div>
 		</div>
 
+		<div v-else-if="props.formatMode === 'deviation_rules'" class="flex w-full flex-col gap-4">
+			<div>
+				<h3 class="mb-3 text-sm text-ink-gray-5">{{ __('Compare against') }}</h3>
+				<RadioGroup
+					name="deviation-baseline"
+					:modelValue="(format as deviation_rules).baseline || 'median'"
+					@update:modelValue="onBaselineChange($event)"
+				>
+					<RadioGroupItem value="median">
+						<span class="text-sm-medium">{{ __("The column's median") }}</span>
+					</RadioGroupItem>
+					<RadioGroupItem value="average">
+						<span class="text-sm-medium">{{ __("The column's average") }}</span>
+					</RadioGroupItem>
+				</RadioGroup>
+			</div>
+
+			<div class="flex flex-col gap-2">
+				<h3 class="text-sm text-ink-gray-5">
+					{{ __('Shade a cell this far away, in percent') }}
+				</h3>
+				<div
+					v-for="row in deviationThresholds"
+					:key="row.key"
+					class="flex items-center gap-3"
+				>
+					<NumberInput
+						class="w-20"
+						min="0"
+						:modelValue="(format as deviation_rules)[row.key]"
+						@update:modelValue="(format as deviation_rules)[row.key] = $event"
+					/>
+					<div class="flex h-4 overflow-hidden rounded-1 ring-1 ring-outline-gray-1">
+						<div
+							v-for="(fill, j) in row.swatches"
+							:key="j"
+							class="w-6"
+							:style="{ backgroundColor: fill?.backgroundColor }"
+						></div>
+					</div>
+					<span class="text-sm text-ink-gray-6">{{ row.label }}</span>
+				</div>
+			</div>
+		</div>
+
+		<div v-else-if="props.formatMode === 'change_rules'" class="flex w-full flex-col gap-3">
+			<Combobox
+				:label="__('Compare with')"
+				:placeholder="__('Column')"
+				:modelValue="(format as change_rules).against?.column_name"
+				:options="againstColumns"
+				@update:modelValue="(format as change_rules).against = column($event)"
+			/>
+			<p v-if="isInvalidAgainst" class="-mt-2 text-xs text-ink-red-5">
+				{{ __('This column is not in the chart any more. Pick another one.') }}
+			</p>
+			<div class="flex flex-col gap-1.5">
+				<span class="text-xs text-ink-gray-5">{{ __('Show') }}</span>
+				<TabButtons
+					:options="changeShowOptions"
+					:modelValue="(format as change_rules).show || 'change'"
+					@update:modelValue="(format as change_rules).show = $event"
+				/>
+			</div>
+			<Toggle
+				:label="__('Negative is better')"
+				:modelValue="Boolean((format as change_rules).negativeIsBetter)"
+				@update:modelValue="(format as change_rules).negativeIsBetter = $event || undefined"
+			/>
+		</div>
+
+		<!-- a bar needs nothing but its column -->
+		<template v-else-if="props.formatMode === 'data_bars'" />
+
 		<div v-else class="flex flex-col gap-3">
 			<template v-if="ruleTypeOptions.length > 1">
 				<FormControl
 					type="select"
-					:label="'Rule Type'"
-					:placeholder="__('Rule Type')"
+					:label="__('Match by')"
+					:placeholder="__('Match by')"
 					:modelValue="format.mode"
 					:options="ruleTypeOptions"
 					@update:modelValue="onRuleTypeChange($event)"
@@ -412,18 +569,17 @@ const isInvalidColumn = computed(() => {
 			<template v-if="isValueRule">
 				<FormControl
 					type="select"
-					:label="'Condition'"
-					:placeholder="__('Operator')"
+					:label="__('Condition')"
+					:placeholder="__('Condition')"
 					:modelValue="(format as cell_rules).operator"
 					:options="operatorOptions"
 					@update:modelValue="onOperatorChange($event)"
 				/>
-				<FormControl
-					type="number"
-					:label="'Compare to'"
+				<NumberInput
+					:label="__('Value')"
 					:modelValue="(format as cell_rules).value"
 					:placeholder="__('Value')"
-					@update:modelValue="format.value = Number($event)"
+					@update:modelValue="(format as cell_rules).value = $event"
 				/>
 			</template>
 
@@ -438,10 +594,10 @@ const isInvalidColumn = computed(() => {
 				<template v-if="isTextValueRule">
 					<FormControl
 						type="text"
-						:label="'Text Value'"
+						:label="__('Text')"
 						:modelValue="(format as text_rules).value"
 						:placeholder="__('Enter text')"
-						@update:modelValue="format.value = $event"
+						@update:modelValue="(format as text_rules).value = $event"
 					/>
 				</template>
 			</template>
@@ -455,7 +611,7 @@ const isInvalidColumn = computed(() => {
 					@update:modelValue="onOperatorChange($event)"
 				/>
 				<template v-if="isDateValueRule">
-					<h3 class="text-sm text-gray-600">Date Value</h3>
+					<h3 class="text-sm text-ink-gray-5">{{ __('Date') }}</h3>
 					<template v-if="(format as date_rules).operator === 'date_between'">
 						<!-- todo: find a proper fix for datepicker v-model -->
 						<DatePicker
@@ -475,30 +631,29 @@ const isInvalidColumn = computed(() => {
 			<template v-if="isRankRule">
 				<FormControl
 					type="select"
-					:placeholder="__('Ranking Condition')"
-					:label="'Rule'"
+					:placeholder="__('Condition')"
+					:label="__('Condition')"
 					:modelValue="(format as rank_rules).operator"
 					:options="rankOperatorOptions"
 					@update:modelValue="onOperatorChange($event)"
 				/>
 				<template v-if="isRankValueRule">
-					<FormControl
-						:label="'value'"
-						type="number"
+					<NumberInput
+						:label="__('How many')"
 						:modelValue="(format as rank_rules).value"
 						:placeholder="
 							(format as rank_rules).operator?.includes('percent')
-								? 'Percentage (1-100)'
-								: 'Number of items'
+								? __('A percentage, 1 to 100')
+								: __('A number of rows')
 						"
-						@update:modelValue="format.value = Number($event)"
+						@update:modelValue="(format as rank_rules).value = $event"
 					/>
 				</template>
 			</template>
 
 			<FormControl
 				type="select"
-				:label="'Color'"
+				:label="__('Color')"
 				:placeholder="__('Color')"
 				:modelValue="currentColor"
 				:options="highlightColorOptions"

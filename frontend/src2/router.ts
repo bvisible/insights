@@ -1,4 +1,6 @@
-import { createRouter, createWebHistory, RouteLocation } from 'vue-router'
+import { call } from 'frappe-ui'
+import { createRouter, createWebHistory, RouteLocationNormalized } from 'vue-router'
+import { APP_PATH } from './app_path.ts'
 import session from './session.ts'
 
 const routes = [
@@ -58,11 +60,11 @@ const routes = [
 		],
 	},
 	{
-		props: true,
-		name: 'OpenTemplate',
+		// a link to an old Insights template, such as ERPNext's old workspace banner
 		path: '/template/:app/:folder',
-		component: () => import('./workbook/OpenTemplate.vue'),
-		meta: { hideSidebar: true },
+		name: 'Template',
+		component: () => import('./workbook/WorkbookList.vue'),
+		beforeEnter: openTemplateWorkbook,
 	},
 	{
 		path: '/data-source',
@@ -106,7 +108,10 @@ const routes = [
 			isGuestView: true,
 		},
 	},
-	//// Neoffice — added (maintenance#2651): where a signed-in account without an Insights role lands (auth/NoPermission.vue).
+	//// Neoffice — added (maintenance#2651): where a signed-in account without an Insights role landed (auth/NoPermission.vue).
+	//// Since v3.52 the guard below no longer sends anyone here: upstream lets such an account read the dashboards it
+	//// may open (READER_ROUTES), which answers the same blank-shell defect. The page stays reachable by its path.
+	//// Drop the route and the page with the next review of our divergences.
 	{
 		path: '/no-permission',
 		name: 'NoPermission',
@@ -120,8 +125,20 @@ const routes = [
 	},
 ]
 
+async function openTemplateWorkbook(to: RouteLocationNormalized) {
+	const workbook = await call('insights.api.upgrade.get_template_workbook', {
+		template: `${to.params.app}/${to.params.folder}`,
+		// eslint-disable-next-line no-restricted-syntax -- an old link that resolves to nothing opens the workbooks list, where the user would look next
+	}).catch(() => null)
+	return workbook
+		? { name: 'Workbook', params: { workbook_name: workbook } }
+		: { name: 'WorkbookList' }
+}
+
+const READER_ROUTES = ['DashboardList', 'Dashboard', 'SharedChart', 'SharedDashboard']
+
 let router = createRouter({
-	history: createWebHistory('/insights'),
+	history: createWebHistory(APP_PATH),
 	// @ts-ignore
 	routes,
 })
@@ -145,17 +162,14 @@ router.beforeEach(async (to, _, next) => {
 		return next(false)
 	}
 
-	//// Neoffice — upstream checks the sign-in only (maintenance#2651): an account without an Insights role opened a blank
-	//// shell whose every call answered 403, with no message and no way out. It goes to a page that says so; a page open
-	//// to guests (a shared chart or dashboard) stays open to it, since a signed-in account never sees less than a guest.
-	if (!session.isAuthorized && !to.meta.isGuestView && to.name !== 'NoPermission') {
-		return next('/no-permission')
-	}
-	if (session.isAuthorized && to.name === 'NoPermission') {
-		return next('/')
-	}
+	if (to.path === '/login') return next('/')
 
-	to.path === '/login' ? next('/') : next()
+	// A user without an Insights role reads the dashboards they may open, and
+	// nothing else. Every other page would call endpoints that refuse them
+	if (!session.isAuthorized && !READER_ROUTES.includes(to.name as string)) {
+		return next({ name: 'DashboardList' })
+	}
+	next()
 })
 
 const _fetch = window.fetch

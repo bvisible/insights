@@ -6,10 +6,10 @@
         "frappe-ui"
     ],
     "scripts": {
-        "postinstall": "cd frontend && yarn install --check-files",
+        "postinstall": "cd frontend && yarn install --check-files --frozen-lockfile",
         "dev": "cd frontend && yarn dev",
         "build": "if [ -d 'insights/public/frontend/assets' ] && [ -z \"$FORCE_REBUILD\" ]; then echo '[skip-build] pre-built artifacts present at insights/public/frontend/assets (set FORCE_REBUILD=1 to force rebuild)'; else yarn build:force; fi",
-        "build:force": "cd frontend && yarn build",
+        "build:force": "cd frontend && yarn build && yarn build:islands",
         "test": "cd frontend && yarn test"
     }
 }

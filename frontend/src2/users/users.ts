@@ -1,6 +1,5 @@
-import { call } from 'frappe-ui'
+import { call, toast } from 'frappe-ui'
 import { reactive, ref } from 'vue'
-import { createToast } from '../helpers/toasts'
 import { showErrorToast } from '../helpers'
 import { __ } from '../translation'
 
@@ -41,16 +40,16 @@ async function searchUsers(search_term = '') {
 		.finally(() => (searching.value = false))
 }
 
-function getUser(email: string) {
-	return users.value.find((user) => user.email === email)
+function getUser(user: string) {
+	return users.value.find((u) => u.name === user || u.email === user)
 }
-function getName(email: string) {
-	const user = getUser(email)
-	return user ? user.full_name || email : ''
+function getName(user: string) {
+	const u = getUser(user)
+	return u ? u.full_name || user : ''
 }
-function getImage(email: string) {
-	const user = getUser(email)
-	return user ? user.user_image : ''
+function getImage(user: string) {
+	const u = getUser(user)
+	return u ? u.user_image : ''
 }
 
 const sendingInvitation = ref(false)
@@ -59,13 +58,11 @@ function inviteUsers(emails: string[]) {
 	return call('insights.api.user.invite_users', { emails: emails.join(',') })
 		.then(() => {
 			getUsers()
-			createToast({
-				title: __('Invitation Sent'),
-				message:
+			toast.success(__('Invitation Sent'), {
+				description:
 					emails.length === 1
 						? __(`Invitation sent to {0}`, emails[0])
 						: __(`Invitations sent to {0} users`, String(emails.length)),
-				variant: 'success',
 			})
 		})
 		.catch((e: Error) => {
@@ -92,10 +89,8 @@ function updateUser(email: string, data: Partial<UpdateUser>) {
 	})
 		.then(() => {
 			getUsers()
-			createToast({
-				title: __('User Updated'),
-				message: __('User updated successfully'),
-				variant: 'success',
+			toast.success(__('User Updated'), {
+				description: __('User updated successfully'),
 			})
 		})
 		.catch((e: Error) => {

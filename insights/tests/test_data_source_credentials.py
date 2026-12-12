@@ -5,19 +5,19 @@ generic document routes — `/api/resource`, `frappe.client.get`, `get_list` wit
 field list — return whatever the doctype exposes, so the boundary has to live on
 the fields themselves rather than on the endpoints that read them.
 
-`Password` fields already mask themselves. These four do not, so they carry a
+`Password` fields already mask themselves. These four do not, so they have a
 permlevel instead.
 """
 
-# //// Neoffice — upstream df4550fb (v3.51.2): the test of the connection-test fix below.
+import unittest
 from unittest.mock import MagicMock, patch
 
+import duckdb
 import frappe
-# //// Neoffice — upstream df4550fb (v3.51.2): see above.
 from frappe.utils import set_request
 
-# //// Neoffice — upstream df4550fb (v3.51.2): see above.
 from insights.api import run_doc_method
+from insights.insights.doctype.insights_data_source_v3.connectors.duckdb import get_http_secret
 from insights.tests.base import InsightsIntegrationTestCase
 from insights.tests.factories import DT, create_user, delete_users
 
@@ -66,11 +66,13 @@ class TestDataSourceCredentials(InsightsIntegrationTestCase):
             doc.apply_fieldlevel_read_permissions()
             return doc
 
+    # @feature data-source.credentials-stay-with-admins
     def test_an_insights_user_reads_no_credential_field(self):
         doc = self.read_as(USER)
         for fieldname in CREDENTIAL_FIELDS:
             self.assertIsNone(doc.get(fieldname), f"{fieldname} reached an Insights User")
 
+    # @feature data-source.credentials-stay-with-admins
     def test_an_insights_admin_still_reads_the_credentials(self):
         doc = self.read_as(ADMIN)
         # //// Neoffice — our two secrets are Password fields, stored encrypted: the document
@@ -80,6 +82,7 @@ class TestDataSourceCredentials(InsightsIntegrationTestCase):
             self.assertEqual(doc.get_password("connection_string"), CONNECTION_STRING)
             self.assertEqual(doc.get_password("bigquery_service_account_key"), SERVICE_ACCOUNT_KEY)
 
+    # @feature data-source.credentials-stay-with-admins
     def test_a_credential_field_is_dropped_from_a_list_field_list(self):
         with self.as_user(USER):
             rows = frappe.get_list(
@@ -89,6 +92,7 @@ class TestDataSourceCredentials(InsightsIntegrationTestCase):
             )
         self.assertEqual(rows, [{"name": self.data_source}])
 
+    # @feature data-source.credentials-stay-with-admins
     def test_the_generic_document_route_returns_no_credentials(self):
         """`frappe.client.get` is what `/api/resource/<doctype>/<name>` calls."""
         import frappe.client
@@ -98,6 +102,7 @@ class TestDataSourceCredentials(InsightsIntegrationTestCase):
         for fieldname in CREDENTIAL_FIELDS:
             self.assertIsNone(doc.get(fieldname), f"{fieldname} reached an Insights User")
 
+    # @feature data-source.credentials-stay-with-admins
     def test_the_title_stays_readable(self):
         """The permlevel bounds the credentials, not the document."""
         with self.as_user(USER):
@@ -107,7 +112,6 @@ class TestDataSourceCredentials(InsightsIntegrationTestCase):
             )
 
 
-# //// Neoffice — upstream df4550fb (v3.51.2): a reader of a data source cannot aim its saved token at another host.
 REST_ADMIN = "rest_connection_admin@test.com"
 REST_USER = "rest_connection_user@test.com"
 STORED_TOKEN = "stored-api-token"
@@ -148,7 +152,7 @@ class TestRestConnectionTest(InsightsIntegrationTestCase):
         # the method surface reads the request to check the HTTP verb
         set_request(method="POST", path="/api/method/insights.api.run_doc_method")
 
-    def run_connection_test_as(self, user, **fields):
+    def run_connection_test_as(self, user, refused=False, **fields):
         """Return the requests the test sent, as (url, authorization header)."""
         # the form sends the whole document, edits included
         doc = frappe.get_doc(DT.DATA_SOURCE, self.data_source).as_dict() | fields
@@ -159,18 +163,42 @@ class TestRestConnectionTest(InsightsIntegrationTestCase):
             return MagicMock(headers={"content-type": "application/json"}, json=lambda: {})
 
         with self.as_user(user), patch("requests.Session.request", request):
-            try:
+            if refused:
+                with self.assertRaises(frappe.PermissionError):
+                    run_doc_method("test_connection", doc)
+            else:
                 run_doc_method("test_connection", doc)
-            except frappe.PermissionError:
-                pass
         return sent
 
     # @feature data-source.credentials-stay-with-admins
     def test_an_insights_user_cannot_test_the_source_against_another_url(self):
-        sent = self.run_connection_test_as(REST_USER, api_base_url=OTHER_URL, api_token="")
+        sent = self.run_connection_test_as(REST_USER, refused=True, api_base_url=OTHER_URL, api_token="")
         self.assertEqual([request for request in sent if request[0].startswith(OTHER_URL)], [])
 
     # @feature data-source.credentials-stay-with-admins
     def test_an_insights_admin_tests_an_unsaved_edit_with_the_saved_token(self):
         sent = self.run_connection_test_as(REST_ADMIN, api_base_url=OTHER_URL, api_token="")
         self.assertEqual(sent, [(f"{OTHER_URL}/", f"Bearer {STORED_TOKEN}")])
+
+
+class TestDuckDBHttpHeaders(unittest.TestCase):
+    # @feature data-source.connect-duckdb
+    def test_a_header_with_quotes_reaches_duckdb_as_one_header(self):
+        """Unquoted, the key would not parse and the value would add an X-Other header."""
+        source = frappe._dict(http_headers={"X-Team's-Key": "a', 'X-Other': 'b"})
+        sql = get_http_secret(source, "Remote Source", "https://data.example.com/remote.duckdb")
+
+        db = duckdb.connect()
+        try:
+            db.execute(sql)
+            secrets = db.execute("select name, secret_string from duckdb_secrets()").fetchall()
+        finally:
+            db.close()
+
+        self.assertEqual(len(secrets), 1)
+        name, secret = secrets[0]
+        self.assertEqual(name, "http_auth_remote_source")
+        # DuckDB shows a quote inside a header as \'
+        self.assertTrue(
+            secret.endswith(r"extra_http_headers={'X-Team\'s-Key'='a\', \'X-Other\': \'b'}"), secret
+        )
