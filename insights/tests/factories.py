@@ -66,6 +66,11 @@ def create_user(
         if not frappe.db.exists("Has Role", {"parent": email, "role": role}):
             user.add_roles(role)
 
+    # //// Neoffice — Frappe v15 types a user by its roles, so an account made with none (or only roles that do not open the
+    # //// desk) is saved as a Website User; v16 keeps the type asked for. The tests that mean a desk account say so.
+    if user_type == "System User" and frappe.db.get_value(DT.USER, email, "user_type") != "System User":
+        frappe.db.set_value(DT.USER, email, "user_type", "System User", update_modified=False)
+
     return frappe.get_doc(DT.USER, email)
 
 

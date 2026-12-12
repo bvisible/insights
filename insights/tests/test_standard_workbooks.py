@@ -6,6 +6,8 @@ the file on export. On import it creates them from the file, under the names the
 file gives them.
 """
 
+# //// Neoffice — for the as_dict signature check below.
+import inspect
 import os
 import shutil
 import unittest
@@ -321,7 +323,9 @@ class AFileLeavesOutWhatTheSiteOwns(InsightsIntegrationTestCase):
 
     def exported(self) -> dict:
         doc = frappe.get_doc(DT.WORKBOOK, WORKBOOK)
-        file = doc.as_dict(no_nulls=True, ignore_computed_child_tables=True)
+        # //// Neoffice — Frappe v15's as_dict() has no ignore_computed_child_tables (v16 added it).
+        takes = "ignore_computed_child_tables" in inspect.signature(doc.as_dict).parameters
+        file = doc.as_dict(no_nulls=True, **({"ignore_computed_child_tables": True} if takes else {}))
         doc.run_method("before_export", file)
         return file
 

@@ -27,6 +27,8 @@ from insights.tests.factories import (
     create_user,
     delete_users,
 )
+# //// Neoffice — Frappe v15 helpers for what the tests below reach for (see frappe_compat.py).
+from insights.tests.frappe_compat import forget_defaults
 from insights.upgrade import ITEM, SEEN_VERSION, add_item, mark_upgrade_unseen
 
 ALICE = "upgrade_alice@test.com"
@@ -61,7 +63,8 @@ class TestUpgradeItems(InsightsIntegrationTestCase):
     def after_test(self):
         # the savepoint rolls back the defaults, not the cache of them
         for user in frappe.get_all("User", pluck="name"):
-            frappe.client_cache.delete_value(f"defaults::{user}")
+            # //// Neoffice — Frappe v15 has no frappe.client_cache; the helper clears the same cache on either version.
+            forget_defaults(user)
 
     def user_info(self, user):
         with self.as_user(user):

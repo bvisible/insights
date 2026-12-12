@@ -98,6 +98,8 @@ class TestPostgresReadReplica(UnitTestCase):
     # @feature data-source.connect-postgres query.native-sql-read-only-source
     def test_a_connection_string_source_connects_with_its_decoded_parts_on_the_same_backend(self):
         source = frappe._dict(connection_string="postgresql://reader:p%40ss@replica.internal:5433/shop")
+        # //// Neoffice — our connector reads the string through get_password(), as a Password field.
+        source.get_password = lambda fieldname="password", raise_exception=False: source.get(fieldname)
 
         with patch.object(InsightsPostgresBackend, "do_connect") as do_connect:
             db = get_postgres_connection(source)

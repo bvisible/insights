@@ -178,6 +178,22 @@ class InsightsIntegrationTestCase(IntegrationTestCase):
         except ServerScriptNotEnabled:
             self.skipTest(SERVER_SCRIPTS_OFF)
 
+    # //// Neoffice — added, same reason as _callTestMethod, for a fixture a test's own setUp builds.
+    def _callSetUp(self):
+        try:
+            super()._callSetUp()
+        except ServerScriptNotEnabled:
+            self.skipTest(SERVER_SCRIPTS_OFF)
+
+    # //// Neoffice — added. Frappe v16's test case has patch_hooks(); Frappe v15 has the same
+    # //// thing as a function of frappe.tests.utils. To delete when the fleet runs Frappe v16.
+    def patch_hooks(self, overridden_hooks):
+        if (own := getattr(super(), "patch_hooks", None)) is not None:
+            return own(overridden_hooks)
+        from frappe.tests.utils import patch_hooks
+
+        return patch_hooks(overridden_hooks)
+
     # //// Neoffice — added, same reason as _callTestMethod: an error inside a subTest is
     # //// recorded by the subTest itself and never reaches _callTestMethod.
     @contextlib.contextmanager
@@ -280,5 +296,7 @@ class FakeDataSource(dict):
     def __setattr__(self, name, value):
         self[name] = value
 
-    def get_password(self, raise_exception=False):
-        return "secret"
+    # //// Neoffice — our connectors read the connection string and the service-account key
+    # //// through get_password(fieldname), so the fake answers for a field name as well.
+    def get_password(self, fieldname="password", raise_exception=False):
+        return "secret" if fieldname == "password" else self.get(fieldname)

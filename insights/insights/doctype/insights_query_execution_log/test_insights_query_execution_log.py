@@ -9,6 +9,8 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, now_datetime
 
 import insights
+# //// Neoffice — Frappe v15 helpers for what the tests below reach for (see frappe_compat.py).
+from insights.compat import ServiceUnavailableError
 from insights.insights.doctype.insights_data_source_v3.connectors.duckdb import connect_duckdb
 from insights.insights.doctype.insights_data_source_v3.data_warehouse import (
     UNUSED_TABLE_DAYS,
@@ -95,9 +97,11 @@ class TestExecutionLogOutcomes(InsightsIntegrationTestCase):
     # @feature data-store.execution-log-failures
     def test_a_run_the_concurrency_limit_turned_away_is_not_kept(self):
         # the run never started, and the client retries it on the 503
-        with self.assertRaises(frappe.ServiceUnavailableError):
+        # //// Neoffice — Frappe v15 has no frappe.ServiceUnavailableError: insights.compat has it.
+        with self.assertRaises(ServiceUnavailableError):
             with log_failed_execution(query_name=self.reference):
-                raise frappe.ServiceUnavailableError("Server is busy. Please try again in a few seconds.")
+                # //// Neoffice — Frappe v15 has no frappe.ServiceUnavailableError: insights.compat has it.
+                raise ServiceUnavailableError("Server is busy. Please try again in a few seconds.")
 
         self.assertEqual(self.logs("status"), [])
 

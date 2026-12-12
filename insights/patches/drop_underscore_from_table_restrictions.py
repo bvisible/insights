@@ -15,7 +15,9 @@ def execute():
     """
     for row in frappe.get_all(
         RESTRICTION,
-        filters={"table_restrictions": ("like", "%\\_.%")},
+        # //// Neoffice — Frappe v15 escapes the backslash of a LIKE value, so `\_` matched nothing and no restriction was
+        # //// rewritten. `_` is a wildcard here and the parse below decides, so this finds the same rows on both versions.
+        filters={"table_restrictions": ("like", "%_.%")},
         fields=["name", "table_restrictions"],
     ):
         rewritten = without_underscore(row.table_restrictions)

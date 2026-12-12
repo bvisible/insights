@@ -20,6 +20,8 @@ from insights.tests.factories import (
     create_user,
     delete_users,
 )
+# //// Neoffice — Frappe v15 helpers for what the tests below reach for (see frappe_compat.py).
+from insights.tests.frappe_compat import forget_table_columns
 from insights.upgrade import ITEM
 
 OWNER = "Administrator"
@@ -39,7 +41,8 @@ class TestChartQueryCacheRetirement(InsightsIntegrationTestCase):
         cls.added_column = FIELD not in frappe.db.get_table_columns(CHART)
         if cls.added_column:
             frappe.db.sql_ddl(f"alter table `tab{CHART}` add column `{FIELD}` varchar(140)")
-            frappe.client_cache.delete_value(f"table_columns::tab{CHART}")
+            # //// Neoffice — Frappe v15 has no frappe.client_cache; the helper clears the same cache on either version.
+            forget_table_columns(f"tab{CHART}")
 
     @classmethod
     def after_class(cls):
@@ -47,7 +50,8 @@ class TestChartQueryCacheRetirement(InsightsIntegrationTestCase):
         delete_users(ALERT_OWNER)
         if cls.added_column:
             frappe.db.sql_ddl(f"alter table `tab{CHART}` drop column `{FIELD}`")
-            frappe.client_cache.delete_value(f"table_columns::tab{CHART}")
+            # //// Neoffice — Frappe v15 has no frappe.client_cache; the helper clears the same cache on either version.
+            forget_table_columns(f"tab{CHART}")
 
     def before_test(self):
         frappe.db.delete(ITEM)

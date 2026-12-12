@@ -1152,6 +1152,10 @@ def create_preview_file(content: bytes, dashboard_name: str):
         file.flags.ignore_validate = False
     file.content = content
     file.save_file(overwrite=True)
+    # //// Neoffice — suite's Drive override refuses a File whose URL changes unless Drive says so, and this file is saved
+    # //// once with its name and again with the URL its content gets. A preview belongs to no Drive row.
+    # //// (keep as long as suite's File override holds that rule)
+    file.flags.drive_sets_url = True
     file.save()
     if file.owner != "Administrator":
         file.db_set("owner", "Administrator", update_modified=False)

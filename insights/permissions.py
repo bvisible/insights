@@ -194,6 +194,29 @@ def holds_insights_role(user=None) -> bool:
     return any(role in INSIGHTS_ROLES for role in frappe.get_roles(user))
 
 
+# //// Neoffice — added: who holds an Insights role, enabled or not, and the doctypes whose shares name a person. A person
+# //// who stops being an Insights user keeps the shares that named them, and frappe reads a share after the controller has
+# //// refused: `frappe.client.get` of a query came back with the document for an account with no Insights role, which the
+# //// three-identity probe of the v3.52 merge found (12.12). The shares go with the role, and the patch does it once for
+# //// the rows that already exist. (keep: upstream's `validate_shareable_users` only guards the day a share is made)
+SHARED_DOCTYPES = ["Insights Workbook", *WORKBOOK_MEMBERS]
+
+
+def users_holding_an_insights_role() -> set[str]:
+    return set(
+        frappe.get_all("Has Role", filters={"parenttype": "User", "role": ["in", INSIGHTS_ROLES]}, pluck="parent")
+    )
+
+
+def drop_shares_of_an_account_without_an_insights_role(user, method=None):
+    """`doc_events["User"]["on_change"]`: a user left with no Insights role keeps no share on Insights content."""
+    if user.name in ("Administrator", "Guest") or any(
+        row.role in INSIGHTS_ROLES for row in user.get("roles") or []
+    ):
+        return
+    frappe.db.delete("DocShare", {"user": user.name, "share_doctype": ["in", SHARED_DOCTYPES]})
+
+
 # //// Neoffice — added: the document-level half of holds_insights_role. The Insights Workbook controller calls it from
 # //// has_permission, which frappe.client.get, /api/resource and the form all go through; a workbook has no visibility
 # //// level, so nothing opens it to an account without an Insights role.
@@ -470,6 +493,10 @@ class InsightsPermissions:
             else None
         )
         docs = self._build_permission_query(doc.doctype, access_type, query_workbook)
+        # //// Neoffice — a doctype declared in PERMISSION_DOCTYPES that has no query builder is refused, not left to fail on
+        # //// a None (F6 of our security suite; the guard was lost in the v3.52 merge)
+        if docs is None:
+            return False
         return docs.where(frappe.qb.DocType(doc.doctype).name == doc.name).limit(1).run(pluck="name")
 
     def get_granted(self, doctype, ptype="read") -> list[str]:

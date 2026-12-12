@@ -27,6 +27,9 @@ from werkzeug.wrappers import Response
 
 import insights
 from insights.api.data_store import sync_tables, update_failed_sync_status
+# //// Neoffice — Frappe v15 helpers for what the tests below reach for (see frappe_compat.py).
+from insights.compat import ServiceUnavailableError
+from insights.tests.frappe_compat import new_response_headers
 from insights.cache_utils import make_digest
 from insights.cancellation import REQUEST_ID_HEADER, cancel
 from insights.exceptions import QueryCancelled, QueryRefused, QueryTimeout
@@ -478,7 +481,8 @@ class TestDataStoreSlots(InsightsIntegrationTestCase):
     @contextmanager
     def request(self):
         frappe.utils.set_request(method="POST", path="/api/method/insights.api.view.get_chart_data")
-        frappe.local.response_headers = frappe.local.response_headers.__class__()
+        # //// Neoffice — Frappe v15 has response headers only while it answers a request.
+        frappe.local.response_headers = new_response_headers()
         response = Response(mimetype="application/json")
         try:
             yield
@@ -591,7 +595,8 @@ finally:
 
         with patch.object(data_warehouse, "SLOT_WAIT", 0.5), self.request():
             start = time.monotonic()
-            with self.assertRaises(frappe.ServiceUnavailableError) as busy:
+            # //// Neoffice — Frappe v15 has no frappe.ServiceUnavailableError: insights.compat has it.
+            with self.assertRaises(ServiceUnavailableError) as busy:
                 insights.warehouse.db
             waited = time.monotonic() - start
             retry_after = frappe.local.response_headers.get("Retry-After")
@@ -602,7 +607,8 @@ finally:
 
         # a query opens the store when it reads its first table
         with patch.object(data_warehouse, "SLOT_WAIT", 0), self.request():
-            with self.assertRaises(frappe.ServiceUnavailableError):
+            # //// Neoffice — Frappe v15 has no frappe.ServiceUnavailableError: insights.compat has it.
+            with self.assertRaises(ServiceUnavailableError):
                 insights.warehouse.get_table("Site DB", "tabToDo").get_ibis_table()
 
         with patch.object(data_warehouse, "SLOT_WAIT", 0), self.request():
@@ -610,7 +616,8 @@ finally:
                 try:
                     insights.warehouse.db
                     self.fail("the store opened with every slot held")
-                except frappe.ServiceUnavailableError as e:
+                # //// Neoffice — Frappe v15 has no frappe.ServiceUnavailableError: insights.compat has it.
+                except ServiceUnavailableError as e:
                     # as Frappe answers the request
                     response = frappe.app.handle_exception(e)
         self.assertEqual(response.status_code, 503)
@@ -630,7 +637,8 @@ finally:
 
         with patch.object(data_warehouse, "SLOT_WAIT", 0), self.request():
             with patch("frappe.utils.telemetry.capture") as sender:
-                with self.assertRaises(frappe.ServiceUnavailableError) as busy:
+                # //// Neoffice — Frappe v15 has no frappe.ServiceUnavailableError: insights.compat has it.
+                with self.assertRaises(ServiceUnavailableError) as busy:
                     query.execute()
 
         # the build does not reword it as a broken operation
@@ -670,7 +678,8 @@ finally:
             try:
                 source._get_ibis_backend()
                 self.fail("the source connected with every slot held")
-            except frappe.ServiceUnavailableError as e:
+            # //// Neoffice — Frappe v15 has no frappe.ServiceUnavailableError: insights.compat has it.
+            except ServiceUnavailableError as e:
                 self.assertNotIsInstance(e, DataSourceConnectionError)
                 # as Frappe answers the request
                 response = frappe.app.handle_exception(e)
@@ -689,7 +698,8 @@ finally:
             # another request in this process, while the first still holds its slot
             frappe.local.insights_data_store_slot = None
             start = time.monotonic()
-            with self.assertRaises(frappe.ServiceUnavailableError):
+            # //// Neoffice — Frappe v15 has no frappe.ServiceUnavailableError: insights.compat has it.
+            with self.assertRaises(ServiceUnavailableError):
                 data_warehouse.take_data_store_slot()
             # the pool had room: the process turned it away, at once
             self.assertLess(time.monotonic() - start, 1)

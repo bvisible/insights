@@ -8,6 +8,8 @@ from insights.insights.doctype.insights_table_import_job.insights_table_import_j
     JobState,
     TableImportJobRun,
 )
+# //// Neoffice — Frappe v15 helpers for what the tests below reach for (see frappe_compat.py).
+from insights.tests.frappe_compat import needs_server_scripts
 from insights.tests.base import InsightsIntegrationTestCase
 
 DATA_SOURCE = "Site DB"
@@ -110,6 +112,8 @@ class TestImportJobScript(InsightsIntegrationTestCase):
         self.assertIn("import job", logged)
         self.assertEqual(str(state.get("cursor")), "2026-01-02")
 
+    # //// Neoffice — runs a script query: skipped where server scripts are off, as on our sites.
+    @needs_server_scripts
     # @feature data-store.import-script-sandbox
     def test_a_job_script_cannot_write_to_the_site_or_act_beyond_its_table(self):
         todo = self.todo.name

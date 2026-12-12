@@ -11,10 +11,14 @@ from insights.insights.doctype.insights_data_source_v3.ibis_utils import (
 )
 from insights.tests.base import InsightsIntegrationTestCase
 from insights.tests.factories import as_user, create_user, delete_users
+# //// Neoffice — Frappe v15 helpers for what the tests below reach for (see frappe_compat.py).
+from insights.tests.frappe_compat import needs_server_scripts
 
 SCRIPT_READER = "script-cache-reader@test.com"
 
 
+# //// Neoffice — runs a script query: skipped where server scripts are off, as on our sites.
+@needs_server_scripts
 class TestScriptQueryLogs(InsightsIntegrationTestCase):
     def run_code(self, code):
         published = []
@@ -154,6 +158,8 @@ class TestScriptQueryLogs(InsightsIntegrationTestCase):
         self.assertEqual(IbisQueryBuilder(query).build().execute()["a"].tolist(), ["secret"])
 
 
+# //// Neoffice — runs a script query: skipped where server scripts are off, as on our sites.
+@needs_server_scripts
 class TestScriptSandbox(InsightsIntegrationTestCase):
     """What `get_code_results` gives a script. Every run of a script query uses it."""
 

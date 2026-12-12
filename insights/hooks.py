@@ -157,7 +157,12 @@ ignore_links_on_delete = ["Insights Upgrade Item"]
 
 doc_events = {
     "User": {
-        "on_change": "insights.insights.doctype.insights_team.insights_team.update_admin_team",
+        # //// Neoffice — the second function drops the shares of an account that holds no Insights role (see
+        # //// insights.permissions.SHARED_DOCTYPES). To keep as long as frappe reads a share after the controller refuses.
+        "on_change": [
+            "insights.insights.doctype.insights_team.insights_team.update_admin_team",
+            "insights.permissions.drop_shares_of_an_account_without_an_insights_role",
+        ],
         "on_trash": "insights.insights.doctype.insights_team.insights_team.remove_deleted_user",
     },
     "DocShare": {

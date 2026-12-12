@@ -244,5 +244,6 @@ class TestSiteDataFindings(InsightsIntegrationTestCase):
 
         # the fix is made in desk: a role on the user's form, a User Permission for the team's rule
         listed = {item.reference_name: item for item in get_upgrade_items()}
-        self.assertIn("/desk/user/", listed[READER].form_url)
-        self.assertTrue(listed[self.team].form_url.endswith("/desk/user-permission"))
+        # //// Neoffice — Frappe v15 serves the desk under /app, v16 under /desk.
+        self.assertRegex(listed[READER].form_url, "/(desk|app)/user/")
+        self.assertRegex(listed[self.team].form_url, "/(desk|app)/user-permission$")

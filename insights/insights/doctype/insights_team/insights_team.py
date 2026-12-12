@@ -6,13 +6,24 @@ import operator
 from collections import Counter
 
 import frappe
-from frappe.core.doctype.role.role import get_users as get_users_with_role
+
+# //// Neoffice — `get_users` of frappe's role module is imported where it is used: see get_users_with_role below.
 from frappe.model.document import Document
 from frappe.utils.caching import site_cache
 
 from insights import user_permissions
 from insights.not_permitted import refuse
 from insights.telemetry import capture_share_granted
+
+
+# //// Neoffice — Frappe v15's role module imports frappe.client at load, which pulls openpyxl and so numpy into every
+# //// worker that only loads the permission hooks (test_request_imports). Imported where it is used.
+# //// (to delete with Frappe v15: v16's role module imports nothing heavy)
+def get_users_with_role(role):
+    from frappe.core.doctype.role.role import get_users
+
+    return get_users(role)
+
 
 # the resource types a team grant may name, and the `object` each reports as
 SHARED_OBJECT = {

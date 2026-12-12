@@ -15,6 +15,8 @@ from insights.insights.doctype.insights_table_v3.insights_table_v3 import Insigh
 from insights.not_permitted import NotPermitted
 from insights.tests.base import InsightsIntegrationTestCase
 from insights.tests.factories import DT, as_user, create_user, delete_users, delete_workbooks
+# //// Neoffice — the Frappe v15 spelling of the database error classes (see frappe_compat.py).
+from insights.tests.frappe_compat import operational_errors
 
 SITE_DB = "Site DB"
 PREFIX = "Not Permitted Test"
@@ -755,7 +757,8 @@ class ANotPermittedChartDoesNotRun(ContentOverATableTheReaderCannotRead):
         self.assertEqual(refusal.exception.doctypes, ["ToDo"])
 
         self.assertEqual([row["name"] for row in self.fetch(kept)["rows"]], [self.todo])
-        with self.assertRaises(frappe.db.OperationalError):
+        # //// Neoffice — a refused native query raises mysqlclient's or pymysql's class by Frappe version (frappe_compat.py).
+        with self.assertRaises(operational_errors()):
             self.fetch(unknown)
 
     # @feature permissions.not-permitted-chart
@@ -821,7 +824,8 @@ class ANotPermittedChartDoesNotRun(ContentOverATableTheReaderCannotRead):
 
         for chart in (kept, defined):
             self.assertEqual([row["name"] for row in self.fetch(chart)["rows"]], [self.todo])
-        with self.assertRaises(frappe.db.OperationalError):
+        # //// Neoffice — a refused native query raises mysqlclient's or pymysql's class by Frappe version (frappe_compat.py).
+        with self.assertRaises(operational_errors()):
             self.fetch(unknown)
 
     # @feature permissions.site-user-permissions
@@ -884,7 +888,8 @@ class ANotPermittedChartDoesNotRun(ContentOverATableTheReaderCannotRead):
 
         self.make_status_permlevel()
 
-        with self.assertRaises(frappe.db.OperationalError):
+        # //// Neoffice — a refused native query raises mysqlclient's or pymysql's class by Frappe version (frappe_compat.py).
+        with self.assertRaises(operational_errors()):
             self.fetch(chart)
 
     # @feature permissions.not-permitted-chart

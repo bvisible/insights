@@ -9,6 +9,7 @@ import os
 import frappe
 from frappe.utils import get_date_str
 
+from insights.compat import is_unset_date  # //// Neoffice — added
 from insights.upgrade import (
     add_item,
     is_untouched,
@@ -226,7 +227,8 @@ def report_blank_fiscal_year_start():
     from insights.insights.query_builders.sql_functions import get_fiscal_year_start_date
 
     stored = frappe.db.get_single_value(SETTINGS, "fiscal_year_start")
-    if stored and get_date_str(stored) != "0001-01-01":
+    # //// Neoffice — see insights.compat.is_unset_date: the string comparison never matched on Linux
+    if not is_unset_date(stored):
         return
     start = get_fiscal_year_start_date()
     add_item(

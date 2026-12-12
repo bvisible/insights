@@ -19,6 +19,8 @@ import ibis
 from frappe.tests import UnitTestCase
 
 from insights.exceptions import ExpressionSyntaxError
+# //// Neoffice — Frappe v15 helpers for what the tests below reach for (see frappe_compat.py).
+from insights.tests.frappe_compat import needs_server_scripts
 from insights.insights.doctype.insights_data_source_v3.ibis.utils import get_functions
 from insights.insights.doctype.insights_data_source_v3.ibis_utils import exec_with_return
 
@@ -111,6 +113,8 @@ class TestExpressionIsolation(UnitTestCase):
             self.assertIn(f"Read the column as {hint}", str(refusal.exception))
 
     # @feature query.join-expression
+    # //// Neoffice — runs a script query: skipped where server scripts are off, as on our sites.
+    @needs_server_scripts
     def test_a_missing_attribute_is_an_error_on_every_line(self):
         """A missing attribute once read as `None` on a line before the last, so a
         join condition of two lines joined every row to every row."""
@@ -226,6 +230,8 @@ class TestExpressionIsolation(UnitTestCase):
                     self.assert_refused(expression)
 
     # @feature query.expression-cannot-reach-files
+    # //// Neoffice — runs a script query: skipped where server scripts are off, as on our sites.
+    @needs_server_scripts
     def test_no_plain_name_runs_sql(self):
         """A plain `sql(...)` would run `Table.sql` with no attribute for the
         source check to see."""
@@ -237,6 +243,8 @@ class TestExpressionIsolation(UnitTestCase):
                 self.evaluate(expression)
 
     # @feature query.expression-column-named-like-io
+    # //// Neoffice — runs a script query: skipped where server scripts are off, as on our sites.
+    @needs_server_scripts
     def test_a_column_named_like_io_passes_only_on_its_table(self):
         """The rule was once on the name alone, so `t2.from_plan` was refused."""
         q = ibis.memtable({"a": [1], "from_plan": ["x"], "to_parquet": ["y"]})

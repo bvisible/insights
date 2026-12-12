@@ -724,10 +724,20 @@ class TestInsightsPermissions(InsightsIntegrationTestCase):
             for member, row in rows:
                 child = member.meta.get_field(row["parentfield"]).options
                 for spelling in (member.doctype.lower(), member.doctype.upper(), member.doctype + " "):
-                    with self.assertRaisesRegex(frappe.ValidationError, "not on its own", msg=spelling):
+                    # //// Neoffice — Frappe v15 does not read a padded parenttype as the doctype: its query names a table
+                    # //// that does not exist, which refuses the row as well. v16 resolves it and our check refuses it.
+                    refused = (
+                        (frappe.ValidationError, frappe.db.ProgrammingError)
+                        if spelling.endswith(" ")
+                        else frappe.ValidationError
+                    )
+                    with self.assertRaises(refused, msg=spelling) as refusal:
                         frappe.client.save(
                             {"doctype": child, "parenttype": spelling, "parent": member.name, **row}
                         )
+                    # //// Neoffice — a padded spelling is refused by the database on Frappe v15, which has no message to read.
+                    if isinstance(refusal.exception, frappe.ValidationError):
+                        self.assertIn("not on its own", str(refusal.exception), spelling)
             self.assertFalse(frappe.has_permission(DT.CHART, ptype="read", doc=private_chart.name))
 
             # a stored row with another spelling

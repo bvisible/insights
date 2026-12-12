@@ -15,12 +15,17 @@ are told apart here, as the project's rule asks for each change of permissions:
 
 Neither reads a workbook, a query, a data source, a team or the data store, whatever is
 shared with them: a share names an Insights user, and a person who left Insights keeps
-the row.
+the row until the role goes (a hook) or the migrate runs its patch. Two stacks read a
+document and both are held here: Insights' own (`may_read`, which the app's pages and
+dashboards use) and frappe's document API (`frappe.has_permission`, `frappe.client.get`),
+which honours a share after the controller has refused.
 """
 
 import frappe
 
+from insights.patches.retire_shares_of_accounts_without_an_insights_role import execute as retire_shares
 from insights.permissions import has_doc_permission
+from insights.resolver import may_read
 from insights.tests.base import InsightsIntegrationTestCase
 from insights.tests.factories import (
     DT,
@@ -37,7 +42,9 @@ from insights.tests.factories import (
 OWNER = "reader_control_owner@test.com"
 PORTAL = "reader_control_portal@test.com"
 STAFF = "reader_control_staff@test.com"
+HOLDER = "reader_control_holder@test.com"
 GUEST = "Guest"
+DESK_ROLE = "Reader Control Desk"
 TITLE = "Reader Control Workbook"
 
 PRIVATE_DOCTYPES = (DT.WORKBOOK, DT.QUERY, DT.DATA_SOURCE, DT.TABLE, DT.TEAM)
@@ -48,9 +55,11 @@ class TestAReaderNeverSeesMoreThanAVisitor(InsightsIntegrationTestCase):
     @classmethod
     def before_class(cls):
         cls.cleanup()
+        cls.make_desk_role()
         create_user(OWNER, first_name="Reader", last_name="Owner", roles="Insights User")
         create_user(PORTAL, first_name="Reader", last_name="Portal", user_type="Website User")
-        create_user(STAFF, first_name="Reader", last_name="Staff")
+        # a desk account whose only role opens the desk: no Insights role
+        create_user(STAFF, first_name="Reader", last_name="Staff", roles=DESK_ROLE)
 
         workbook = create_test_workbook(OWNER, title=TITLE)
         cls.workbook = workbook.name
@@ -85,6 +94,21 @@ class TestAReaderNeverSeesMoreThanAVisitor(InsightsIntegrationTestCase):
                         "read": 1,
                     }
                 ).db_insert()
+        cls.rows_before = cls.shares_of(PORTAL, STAFF)
+        # the rows are what a migrate of the old data finds; the patch removes them
+        retire_shares()
+        cls.rows_after = cls.shares_of(PORTAL, STAFF)
+
+    @classmethod
+    def make_desk_role(cls):
+        if not frappe.db.exists("Role", DESK_ROLE):
+            frappe.get_doc({"doctype": "Role", "role_name": DESK_ROLE, "desk_access": 1}).insert(
+                ignore_permissions=True
+            )
+
+    @classmethod
+    def shares_of(cls, *users):
+        return frappe.db.count("DocShare", {"user": ["in", users]})
 
     @classmethod
     def after_class(cls):
@@ -94,23 +118,34 @@ class TestAReaderNeverSeesMoreThanAVisitor(InsightsIntegrationTestCase):
     def cleanup(cls):
         for name in frappe.get_all(DT.WORKBOOK, filters={"title": ["like", f"{TITLE}%"]}, pluck="name"):
             frappe.db.delete("DocShare", {"share_doctype": DT.WORKBOOK, "share_name": name})
-        frappe.db.delete("DocShare", {"user": ["in", [PORTAL, STAFF]]})
+        frappe.db.delete("DocShare", {"user": ["in", [PORTAL, STAFF, HOLDER]]})
         delete_workbooks(title_prefix=TITLE)
-        delete_users(OWNER, PORTAL, STAFF)
+        delete_users(OWNER, PORTAL, STAFF, HOLDER)
+        if frappe.db.exists("Role", DESK_ROLE):
+            frappe.delete_doc("Role", DESK_ROLE, force=True, ignore_permissions=True)
 
     def levels_read_by(self, user, doctype):
-        """The levels whose `doctype` document `user` reads, through frappe's own check and list."""
+        """The levels whose `doctype` document `user` reads through Insights' own check.
+
+        frappe's document API refuses all of them to these accounts: it has no role to
+        read the doctype with, and the shares that could stand in for one were removed.
+        """
         read = set()
         for level, names in self.content.items():
             name = names[doctype]
-            with as_user(user):
-                checked = frappe.has_permission(doctype, "read", doc=name, user=user)
-                listed = name in frappe.get_list(doctype, filters={"name": name}, pluck="name")
-            self.assertEqual(
-                bool(checked), listed, f"{user} reads {doctype} {level}: the check and the list disagree"
-            )
-            if checked:
+            document = frappe.get_doc(doctype, name)
+            if may_read(document, user):
                 read.add(level)
+            with as_user(user):
+                self.assertFalse(
+                    frappe.has_permission(doctype, "read", doc=name, user=user),
+                    f"{user} opens {doctype} {level} through frappe's document API",
+                )
+                try:
+                    listed = frappe.get_list(doctype, filters={"name": name}, pluck="name")
+                except frappe.PermissionError:
+                    listed = []
+                self.assertEqual(listed, [], f"{user} lists {doctype} {level} through frappe")
         return read
 
     def test_the_accounts_are_what_the_cases_say(self):
@@ -118,6 +153,26 @@ class TestAReaderNeverSeesMoreThanAVisitor(InsightsIntegrationTestCase):
         self.assertEqual(frappe.db.get_value("User", STAFF, "user_type"), "System User")
         for user in (PORTAL, STAFF):
             self.assertFalse({"Insights User", "Insights Admin"} & set(frappe.get_roles(user)))
+
+    def test_the_old_rows_of_accounts_without_the_role_are_gone_after_the_patch(self):
+        self.assertGreater(self.rows_before, 0)
+        self.assertEqual(self.rows_after, 0)
+        # and it is safe to run again
+        retire_shares()
+        self.assertEqual(self.shares_of(PORTAL, STAFF), 0)
+
+    def test_a_share_goes_when_its_person_loses_the_insights_role(self):
+        holder = create_user(HOLDER, first_name="Reader", last_name="Holder", roles=[DESK_ROLE, "Insights User"])
+        private = self.content["Private"][DT.CHART]
+        frappe.share.add(DT.CHART, private, user=HOLDER, read=1, notify=0, flags={"ignore_share_permission": True})
+        with as_user(HOLDER):
+            self.assertTrue(frappe.has_permission(DT.CHART, "read", doc=private, user=HOLDER))
+
+        holder.remove_roles("Insights User")
+
+        self.assertEqual(self.shares_of(HOLDER), 0)
+        with as_user(HOLDER):
+            self.assertFalse(frappe.has_permission(DT.CHART, "read", doc=private, user=HOLDER))
 
     def test_a_visitor_reads_public_content_only(self):
         for doctype in (DT.CHART, DT.DASHBOARD):

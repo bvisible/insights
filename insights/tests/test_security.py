@@ -7,6 +7,8 @@
 # //// still lacks.
 import json
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils.password import get_decrypted_password
@@ -87,13 +89,13 @@ class TestInsightsSecurity(FrappeTestCase):
         frappe.db.set_single_value("Insights Settings", "enable_permissions", 0)
 
         permissions = InsightsPermissions(TEST_USER)
-        stranger = frappe.get_doc(
-            {"doctype": "Insights Workbook", "name": "does-not-matter", "owner": OTHER_USER}
-        )
-        stranger.doctype = "Insights Query Result"  # not in TEAM_BASED_PERMISSION_DOCTYPES
+        source = frappe.get_doc("Insights Data Source v3", "Site DB")
+        self.assertNotEqual(source.owner, TEST_USER, "the probe must not own the source")
 
-        with self.patch_permission_doctypes("Insights Query Result"):
-            self.assertFalse(permissions.has_doc_permission(stranger, "read"))
+        # //// Neoffice — the doc is a row that exists: a name that names no row is a new document, which the check
+        # //// leaves to the permission checks that follow (v3.52). What fails closed is a doctype with no query builder.
+        with patch.object(InsightsPermissions, "_build_permission_query", return_value=None):
+            self.assertFalse(permissions.has_doc_permission(source, "read"))
 
     def patch_permission_doctypes(self, doctype):
         import insights.permissions as module

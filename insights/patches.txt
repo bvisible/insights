@@ -72,3 +72,6 @@ insights.insights.doctype.insights_data_source_v3.patches.encrypt_data_source_se
 # //// Neoffice — stale Admin team members and the admins they kept out
 # //// (neoffice-maintenance#372). Module committed with this line.
 insights.patches.remove_team_members_without_user
+# //// Neoffice — shares left on Insights content by accounts that hold no Insights role, which frappe's own document
+# //// API still honours (12.12, v3.52 merge). Module committed with this line. Idempotent.
+insights.patches.retire_shares_of_accounts_without_an_insights_role

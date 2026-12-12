@@ -125,7 +125,12 @@ class TestCurrencyInfo(InsightsIntegrationTestCase):
         # Stated, not written: the defaults cache is shared, and a worker refills it from
         # the committed rows while a write here is uncommitted.
         get_default = frappe.db.get_default
-        for stored, places in (("0", 0), ("", None)):
+        # //// Neoffice — on Frappe v15 a stored 0 means "the number format's own places" (as its
+        # //// fmt_money reads it), so insights.compat answers None; Frappe v16 answers 0.
+        from insights import compat
+
+        zero = 0 if compat.get_currency_precision.__module__.startswith("frappe") else None
+        for stored, places in (("0", zero), ("", None)):
 
             def stored_precision(key, *args, stored=stored, **kwargs):
                 return stored if key == "currency_precision" else get_default(key, *args, **kwargs)

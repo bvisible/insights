@@ -20,4 +20,13 @@ except ImportError:
         return cint(frappe.db.get_default("currency_precision")) or None
 
 
-__all__ = ["ServiceUnavailableError", "get_currency_precision"]
+# //// Neoffice — added: whether a Date field was left blank. Frappe reads a blank one as 0001-01-01, and the test
+# //// `get_date_str(value) != "0001-01-01"` never matches on Linux, where strftime("%Y") prints year 1 as `1`, so every
+# //// blank fiscal-year start read as a real date and the fiscal functions answered 0001-01-01. Compare the year.
+def is_unset_date(value) -> bool:
+    from frappe.utils import getdate
+
+    return not value or getdate(value).year < 2
+
+
+__all__ = ["ServiceUnavailableError", "get_currency_precision", "is_unset_date"]

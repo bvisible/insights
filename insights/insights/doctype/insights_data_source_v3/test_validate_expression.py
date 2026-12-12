@@ -8,6 +8,8 @@ import frappe
 import ibis
 from frappe.utils.safe_exec import is_safe_exec_enabled
 
+# //// Neoffice — Frappe v15 helpers for what the tests below reach for (see frappe_compat.py).
+from insights.tests.frappe_compat import needs_server_scripts
 from insights.insights.doctype.insights_data_source_v3.ibis import functions, utils
 from insights.tests.base import InsightsIntegrationTestCase
 from insights.tests.factories import as_user, create_user, delete_users
@@ -171,6 +173,8 @@ class TestValidateExpressionSandbox(InsightsIntegrationTestCase):
         self.addCleanup(frappe.delete_doc, "ToDo", self.todo.name, force=True)
 
     # @feature query.expression-cannot-run-code
+    # //// Neoffice — runs a script query: skipped where server scripts are off, as on our sites.
+    @needs_server_scripts
     def test_validating_an_expression_writes_nothing_and_reads_only_what_the_caller_may(self):
         todo = self.todo.name
         acts = {
@@ -497,6 +501,8 @@ class TestEvaluateExpression(InsightsIntegrationTestCase):
             self.assertFalse(os.path.exists(target))
 
     # @feature query.expression-column-named-like-function
+    # //// Neoffice — runs a script query: skipped where server scripts are off, as on our sites.
+    @needs_server_scripts
     def test_the_validator_reads_a_column_named_like_a_function_as_the_run_does(self):
         columns = json.dumps(
             [{"value": "day", "description": "String"}, {"value": "created", "description": "Datetime"}]
@@ -509,6 +515,8 @@ class TestEvaluateExpression(InsightsIntegrationTestCase):
         self.assertIn("'day' is a column and a function", both["errors"][0]["message"])
 
     # @feature query.expression-column-named-like-function
+    # //// Neoffice — runs a script query: skipped where server scripts are off, as on our sites.
+    @needs_server_scripts
     def test_the_validator_reads_q_as_the_run_does(self):
         """The collision error tells the author to write `q['day']`, so the editor must accept it."""
         columns = json.dumps([{"value": "day", "description": "Integer"}])

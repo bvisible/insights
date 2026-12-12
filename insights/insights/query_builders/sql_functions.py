@@ -23,6 +23,7 @@ from sqlalchemy import Column, select, table
 from sqlalchemy import column as sa_column
 from sqlalchemy.sql import and_, case, distinct, func, or_, text
 
+from insights.compat import is_unset_date  # //// Neoffice — added
 from insights.exceptions import QueryRefused
 
 DATE_TYPES = ("Date", "Datetime")
@@ -372,7 +373,8 @@ def get_current_date_range(unit, anchor=None):
 def get_fiscal_year_start_date():
     fiscal_year_start = frappe.db.get_single_value("Insights Settings", "fiscal_year_start")
     # frappe returns an unset date field as 0001-01-01, not None
-    if fiscal_year_start and get_date_str(fiscal_year_start) != "0001-01-01":
+    # //// Neoffice — see insights.compat.is_unset_date: the string comparison never matched on Linux
+    if not is_unset_date(fiscal_year_start):
         return getdate(fiscal_year_start)
     return get_erpnext_fiscal_year_start() or getdate("1995-04-01")
 

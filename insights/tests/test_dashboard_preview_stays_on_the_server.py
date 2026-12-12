@@ -49,6 +49,8 @@ class TestNoServiceNoCall(unittest.TestCase):
     def test_a_dashboard_keeps_its_image_when_no_preview_is_made(self):
         document = object.__new__(dashboard_module.InsightsDashboardv3)
         document.name = "D1"
+        # //// Neoffice — Frappe v15 has no `owner` on a document built without __init__; v16 answers None.
+        document.owner = "Administrator"
         document.preview_image = "/private/files/D1-preview.jpeg?ab12"
         with (
             patch.object(dashboard_module, "get_page_preview", return_value=None),

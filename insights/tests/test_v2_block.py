@@ -7,6 +7,8 @@ import frappe
 
 from insights.patches import check_legacy_v2_data_before_upgrade as v2_block
 from insights.tests.base import InsightsIntegrationTestCase
+# //// Neoffice — the Frappe v15 spelling of the cache calls below (see frappe_compat.py).
+from insights.tests.frappe_compat import forget_db_tables
 from insights.tests.factories import create_test_dashboard, create_test_workbook
 
 # v3.50 ships no v2 doctypes, so the test makes the tables a site upgraded from
@@ -102,12 +104,14 @@ class TestV2BlockFromV2(V2BlockTestCase):
         super().before_class()
         # DDL commits, so it runs here, outside the tests' savepoint
         frappe.db.sql_ddl(f"rename table `tab{v2_block.V3_DASHBOARD}` to `{HIDDEN_V3_DASHBOARD}`")
-        frappe.client_cache.delete_value("db_tables")
+        # //// Neoffice — Frappe v15 has no frappe.client_cache; the helper clears the same cache on either version.
+        forget_db_tables()
 
     @classmethod
     def after_class(cls):
         frappe.db.sql_ddl(f"rename table `{HIDDEN_V3_DASHBOARD}` to `tab{v2_block.V3_DASHBOARD}`")
-        frappe.client_cache.delete_value("db_tables")
+        # //// Neoffice — Frappe v15 has no frappe.client_cache; the helper clears the same cache on either version.
+        forget_db_tables()
         super().after_class()
 
     # @feature upgrade.v2-block
