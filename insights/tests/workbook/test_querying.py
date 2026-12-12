@@ -8,6 +8,9 @@ from insights.exceptions import ExpressionSyntaxError, QueryRefused, UnknownColu
 from insights.insights.doctype.insights_data_source_v3.ibis_utils import CircularQueryReferenceError
 from insights.insights.doctype.insights_data_source_v3.insights_data_source_v3 import db_connections
 from insights.tests.base import InsightsIntegrationTestCase
+
+# //// Neoffice — Frappe v15 spelling of the Frappe 16 names the upstream tests use (see frappe_compat.py).
+from insights.tests.frappe_compat import needs_server_scripts
 from insights.tests.factories import (
     DT,
     USER_1,
@@ -1204,7 +1207,8 @@ class TestQuerying(InsightsIntegrationTestCase):
 
         def without_number_format():
             safe_globals = get_safe_globals()
-            del safe_globals["frappe"]["number_format"]
+            # //// Neoffice — this Frappe v15 has no `frappe.number_format` in its safe globals already.
+            safe_globals["frappe"].pop("number_format", None)
             return safe_globals
 
         with patch.object(sandbox, "get_safe_globals", without_number_format):
@@ -1214,6 +1218,9 @@ class TestQuerying(InsightsIntegrationTestCase):
         self.assertIn("format_date", names["frappe"])
 
     # @feature query.expression-sandbox
+    # //// Neoffice — an expression that passes the syntax check runs through `safe_eval`, which refuses where server scripts
+    # //// are off (our CI): the test needs them on. Its cleanup also reads `UTM Source`, a doctype of Frappe's CRM side.
+    @needs_server_scripts
     def test_an_expression_reads_only_what_its_reader_may_and_writes_nothing(self):
         """Any writer of a query writes its expressions, and a chart runs them for
         every reader. `safe_eval` runs one statement and `safe_exec` runs several."""

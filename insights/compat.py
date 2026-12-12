@@ -10,6 +10,13 @@ except ImportError:
     class ServiceUnavailableError(Exception):
         http_status_code = 503
 
+    # //// Neoffice — Frappe 16 does not snapshot a ServiceUnavailableError into the Error Log, and a busy answer is not an
+    # //// error: the request handler of Frappe v15 would write one row for each. Its own list of exceptions to skip (it
+    # //// carries SessionStopped for the same reason) takes ours. To drop with the class above at the move to Frappe 16.
+    from frappe.utils import error as _frappe_error
+
+    _frappe_error.EXCLUDE_EXCEPTIONS = (*_frappe_error.EXCLUDE_EXCEPTIONS, ServiceUnavailableError)
+
 
 try:
     from frappe.utils import get_currency_precision

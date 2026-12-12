@@ -1486,6 +1486,10 @@ class TestUUIDNameImport(InsightsIntegrationTestCase):
 
     # @feature data-store.import-table
     def test_a_uuid_named_table_imports_with_its_uuid_names(self):
+        # //// Neoffice — the source keeps these names in a UUID column only on Frappe 16 over a database that has the
+        # //// type (MariaDB 10.7 and later); Frappe v15 over MariaDB 10.6 keeps them as text, and then there is no UUID to store.
+        if "uuid" not in str(frappe.db.get_column_type(UUID_DOCTYPE, "name")).lower():
+            self.skipTest("the name column of this table is not a UUID column on this Frappe and database")
         self.add_rows(3)
         execute_warehouse_table_import("Site DB", self.TABLE)
         self.assert_stored_as_source()

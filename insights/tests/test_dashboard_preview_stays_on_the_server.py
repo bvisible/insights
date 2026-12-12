@@ -54,6 +54,9 @@ class TestNoServiceNoCall(unittest.TestCase):
         document.preview_image = "/private/files/D1-preview.jpeg?ab12"
         with (
             patch.object(dashboard_module, "get_page_preview", return_value=None),
+            # //// Neoffice — Frappe v15 reads its doctype meta through `frappe.cache`, which this test replaces: the
+            # //// refusal rules (they query the database) are not what it is about.
+            patch.object(dashboard_module, "preview_refusal", return_value=None),
             patch.object(dashboard_module, "create_preview_file") as create,
             patch.object(dashboard_module.frappe.utils, "get_url", return_value=URL),
             patch.object(dashboard_module.frappe, "generate_hash", return_value="k"),

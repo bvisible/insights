@@ -24,7 +24,7 @@ which honours a share after the controller has refused.
 import frappe
 
 from insights.patches.retire_shares_of_accounts_without_an_insights_role import execute as retire_shares
-from insights.permissions import has_doc_permission
+from insights.permissions import SHARED_DOCTYPES, has_doc_permission
 from insights.resolver import may_read
 from insights.tests.base import InsightsIntegrationTestCase
 from insights.tests.factories import (
@@ -108,7 +108,8 @@ class TestAReaderNeverSeesMoreThanAVisitor(InsightsIntegrationTestCase):
 
     @classmethod
     def shares_of(cls, *users):
-        return frappe.db.count("DocShare", {"user": ["in", users]})
+        # frappe keeps a share of the User document itself for each account: only the ones on Insights content count
+        return frappe.db.count("DocShare", {"user": ["in", users], "share_doctype": ["in", SHARED_DOCTYPES]})
 
     @classmethod
     def after_class(cls):
@@ -219,6 +220,10 @@ class TestAReaderNeverSeesMoreThanAVisitor(InsightsIntegrationTestCase):
     def test_the_organisation_share_of_a_workbook_does_not_reach_them(self):
         for user in (PORTAL, STAFF):
             with as_user(user):
-                self.assertNotIn(self.workbook, frappe.get_list(DT.WORKBOOK, pluck="name"))
+                try:
+                    listed = frappe.get_list(DT.WORKBOOK, pluck="name")
+                except frappe.PermissionError:
+                    listed = []
+                self.assertNotIn(self.workbook, listed)
                 with self.assertRaises(frappe.PermissionError):
                     frappe.get_doc(DT.WORKBOOK, self.workbook).check_permission("read")
