@@ -1,0 +1,1 @@
+[data-slot=content]:has(>.chart-expanded){width:auto;max-width:none}

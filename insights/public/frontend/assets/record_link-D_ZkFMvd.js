@@ -1,0 +1,1 @@
+function e(e,t){if(t!=null&&t!==``)return`/app/${e.toLowerCase().replace(/ /g,`-`)}/${encodeURIComponent(String(t))}`}export{e as t};

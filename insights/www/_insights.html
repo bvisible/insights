@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="h-full bg-surface-gray-2">
+	<head>
+		<meta charset="UTF-8" />
+		<link rel="icon" href="/assets/insights/frontend/favicon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Frappe Insights</title>
+		<!-- //// Neoffice — the accent of frappe-ui (its blue scale) is repainted with the Neoffice signal by one sheet
+		     //// that neoffice_theme serves to every Vue app. It replaces the block each app copied into src/index.css,
+		     //// which set RGB triplets where frappe-ui reads colours and so never applied (measured 23.11.2026).
+		     //// A script and not a <link>: the build would try to resolve a sheet another app serves. -->
+		<script>
+			(function () {
+				var l = document.createElement("link");
+				l.rel = "stylesheet";
+				l.href = "/assets/neoffice_theme/css/spa_accent_v0.css";
+				document.head.appendChild(l);
+			})();
+		</script>
+		<script>
+			// Apply the saved theme before first paint to avoid a flash; useTheme()
+			// in main.ts re-affirms this. Keep the 'theme' key/default in sync.
+			try {
+				var t = localStorage.getItem('theme') || 'light'
+				var resolved =
+					t === 'system'
+						? window.matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light'
+						: t
+				document.documentElement.setAttribute('data-theme', resolved)
+			} catch (e) {}
+		</script>
+		<script type="module" crossorigin src="/assets/insights/frontend/assets/main-pzH0viA2.js"></script>
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/vue.esm-bundler-BvFwJBRW.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/debounce-CBHZy1lM.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/request-BQ_15w-o.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/config-C_uaWNoj.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/translation-vv3nLZ07.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/shared-DocQeeIn.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/core-CkIKtLZH.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/document-CCrYk2fY.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/vue-router-rohMvsIj.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/_plugin-vue_export-helper-BDNMzG2s.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/InputError-DrGdHg6Z.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/ItemListRow-CHRqAg7f.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/invalidBorder-BDuBvy0w.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/utils-CV6dvfx4.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/TextInput-oT0DqK2U.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/Select-oa4b7A-3.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/Dropdown-BgbD3pg6.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/Dialog-FeeQfuHv.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/dayjs-CRY_zVcY.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/DateRangeCalendar-HcC4kFXV.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/purify.es-KCW0Yl7j.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/database-zap-4oE3M9t8.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/session-C-BR_QwB.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/helpers-DwMtUeVO.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/Tooltip-CCoQtUxm.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/Checkbox-Bb2rMI7D.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/MultiSelect-CV56x5pc.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/DateTimePicker-fCY5E3xR.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/KeyboardShortcut-CkweTsnS.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/useColorScheme-C50T6a9D.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/Skeleton-CR4EX9Qx.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/lock-B_5DzVX4.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/refresh-ccw-B0a75kqr.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/triangle-alert-BtBuL4vf.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/charts-6cqj6vEA.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/delta-Bs-GfbeT.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/window-Dc9c6NaK.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/TitleMark-CeQGjhf2.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/number-DlpIkbNy.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/app_path-C5vze5hG.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/not_permitted-C5Jop60o.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/ChartTooltip-CwodmqOs.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/ChartLegend-DkEQ0Uo0.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/ChartContainer-D8CwRQKg.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/record_link-D_ZkFMvd.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/table-DWQIVdDG.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/segment_click-_J8UN8Ed.js">
+		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/InputError-BUF_-ge7.css">
+		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/TextInput-CZqEOzWA.css">
+		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/Select-BdU0TN_f.css">
+		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/Dropdown-DEr0CJWG.css">
+		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/Dialog-DzNJox_t.css">
+		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/MultiSelect-CelqvwLc.css">
+		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/charts-DEKQzlq1.css">
+		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/main-Bl7G0gmn.css">
+	</head>
+	<body class="h-full">
+		<div id="app" class="h-full"></div>
+		<div id="modals"></div>
+		<div id="popovers"></div>
+		<!-- //// Neoffice — this page's build output is COMMITTED to the repo
+		     //// (insights/www/_insights.html + insights/public/frontend/), which
+		     //// upstream gitignores and rebuilds on every instance. Our 2 GB
+		     //// instances OOM on that build. Keep this comment: vite copies it
+		     //// verbatim, so it is the marker the committed artifact carries. -->
+	
+          <script>
+              {% for key in boot %}
+              window["{{ key }}"] = {{ boot[key] | tojson }};
+              {% endfor %}
+          </script>
+          </body>
+          
+</html>

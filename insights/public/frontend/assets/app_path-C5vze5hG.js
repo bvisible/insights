@@ -1,0 +1,1 @@
+var e=window.insights_path||window.frappe?.boot?.insights_path||`/insights`;export{e as t};
