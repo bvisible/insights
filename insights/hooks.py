@@ -20,7 +20,13 @@ require_type_annotated_api_methods = True
 # `website_route_rules` and `add_to_apps_screen` are plain module-level data, so
 # the path has to be known at import time; a bench process serving several sites
 # takes the value of whichever site imported this module first.
-insights_path = (frappe.conf.insights_path or "insights").strip("/") or "insights"  # nosemgrep
+# //// Neoffice — `bench generate-pot-file` of Frappe 15 reads the hooks before it binds a site, so `frappe.conf` is unbound
+# //// there and the import died with "object is not bound": no POT could be made and the translation of the app stopped.
+# //// The default path is right for that read. To drop at the move to Frappe 16, whose command binds a site first.
+try:
+    insights_path = (frappe.conf.insights_path or "insights").strip("/") or "insights"  # nosemgrep
+except RuntimeError:
+    insights_path = "insights"
 
 add_to_apps_screen = [
     {
