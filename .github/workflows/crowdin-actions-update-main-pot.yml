@@ -18,6 +18,9 @@ permissions:
 jobs:
   upload-sources:
     name: Upload sources from ${{ github.ref_name }}
+    # //// Neoffice — upstream's upload of its POT to its own Crowdin project: this fork has neither the project
+    # //// nor its secrets, and keeps its own catalogues, so the job runs in frappe/insights only.
+    if: github.repository == 'frappe/insights'
     runs-on: ubuntu-latest
 
     steps:

@@ -15,6 +15,11 @@ permissions:
 jobs:
   download-translations:
     name: Download translations into develop
+    # //// Neoffice — upstream's weekly Crowdin download, with upstream's Crowdin project and release token,
+    # //// into upstream's develop. On this fork it has neither (« Configuration file doesn't exist », first
+    # //// scheduled run 2026-12-14, after the merge that brought it); our catalogues are filled here, so the
+    # //// job runs in frappe/insights only.
+    if: github.repository == 'frappe/insights'
     runs-on: ubuntu-latest
 
     steps:
