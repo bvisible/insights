@@ -980,10 +980,12 @@ def import_query(query, workbook, id_map=None):
 
     if not hasattr(new_query, "sort_order") or new_query.sort_order is None:
         max_sort_order = (
+            # //// Neoffice — the highest one is read as the first in that order: upstream asks for "max(sort_order)", which Frappe 16 refuses
             frappe.db.get_value(
                 "Insights Query v3",
                 filters={"workbook": workbook},
-                fieldname="max(sort_order)",
+                fieldname="sort_order",  # //// Neoffice — see above
+                order_by="sort_order desc",
             )
             or -1
         )
