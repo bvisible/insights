@@ -1,3 +1,6 @@
+# //// Neoffice — added imports, for skip_without_uuid_columns below.
+import re
+import unittest
 from contextlib import contextmanager
 
 import frappe
@@ -995,8 +998,20 @@ def cleanup_workbook_flow_fixtures():
     delete_test_users()
 
 
+# //// Neoffice — added: Frappe 16 names such a DocType by a `uuid` column, a type MariaDB has from 10.7 on, and the CI of
+# //// our apps runs 10.6, where the table is never created. Our sites run 10.11. Drop once the CI runs their version.
+def skip_without_uuid_columns():
+    if int(frappe.__version__.split(".")[0]) < 16:
+        return  # Frappe 15 keeps these names as text
+    version = frappe.db.sql("select version()")[0][0]
+    if "MariaDB" in version and tuple(int(n) for n in re.findall(r"\d+", version)[:2]) < (10, 7):
+        raise unittest.SkipTest(f"{version} has no uuid type")
+
+
 def create_uuid_doctype(name=UUID_DOCTYPE):
     """A DocType named by a MariaDB `uuid`, whose rows an Insights User reads only when they own them."""
+    # //// Neoffice — see skip_without_uuid_columns
+    skip_without_uuid_columns()
     if not frappe.db.exists("DocType", name):
         frappe.get_doc(
             {

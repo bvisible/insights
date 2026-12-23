@@ -1,5 +1,9 @@
 import importlib
 import runpy
+
+# //// Neoffice — added imports, for the test of the islands that are not built.
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 import insights.desk
@@ -27,6 +31,18 @@ class TestWithoutDeskIslands(InsightsIntegrationTestCase):
         with patch.object(insights.desk, "create_custom_fields") as create_custom_fields:
             insights.desk.install_custom_fields()
         create_custom_fields.assert_called_once_with({})
+
+    # //// Neoffice — added test: a Frappe that mounts islands is not enough, ours have to be built (insights.desk_islands).
+    # @feature desk.without-islands
+    def test_insights_stays_out_of_desk_until_its_islands_are_built(self):
+        with (
+            tempfile.TemporaryDirectory() as dist,
+            patch("insights.find_spec", return_value=object()),
+            patch("insights.ISLANDS_DIST", Path(dist)),
+        ):
+            self.assertFalse(desk_islands())
+            (Path(dist) / "insights.chart.island.ABCD1234.js").touch()
+            self.assertTrue(desk_islands())
 
 
 def desk_hooks(hooks: dict) -> list[str]:

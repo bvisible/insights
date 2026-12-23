@@ -2,6 +2,9 @@
 # For license information, please see license.txt
 
 from importlib.util import find_spec
+
+# //// Neoffice — added import, for ISLANDS_DIST below.
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 __version__ = "3.52.1"
@@ -14,6 +17,9 @@ if TYPE_CHECKING:
 
 __all__ = ["create_toast", "db_connections", "desk_islands", "notify", "warehouse"]
 
+# //// Neoffice — added, read by desk_islands below: where the build of the islands writes them.
+ISLANDS_DIST = Path(__file__).parent / "public" / "dist"
+
 
 def desk_islands() -> bool:
     """Whether Frappe mounts islands on desk pages. Insights draws its charts and
@@ -22,7 +28,10 @@ def desk_islands() -> bool:
     A module is checked, not a System Settings field, because `hooks.py` reads
     it at import.
     """
-    return find_spec("frappe.utils.island") is not None
+    # //// Neoffice — upstream checks Frappe's module alone. Our sites get this app already built and never build it, and
+    # //// its islands are not in what we build: on Frappe 16 « Show in Desk » was offered and the desk drew nothing.
+    # //// Without its islands Insights stays out of desk, as on Frappe 15; once they are built, this answers yes.
+    return find_spec("frappe.utils.island") is not None and any(ISLANDS_DIST.rglob("*.island.*js"))
 
 
 def __getattr__(name):

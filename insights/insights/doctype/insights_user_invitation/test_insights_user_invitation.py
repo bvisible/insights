@@ -225,6 +225,9 @@ class TestInvitationLinkIsKept(IntegrationTestCase):
 
     def delete_user_of(self, email):
         if user := frappe.db.get_value("User", {"email": email}):
+            # //// Neoffice — Frappe 16 writes the address of who signs out, which only a request sets: there is none here.
+            if getattr(frappe.local, "request_ip", None) is None:
+                frappe.local.request_ip = "127.0.0.1"
             # a new invitee was signed in
             clear_sessions(user, force=True)
             if frappe.db.table_exists("Activity Log"):  # not a framework DocType from Frappe v17
