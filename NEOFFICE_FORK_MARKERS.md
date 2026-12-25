@@ -20,15 +20,15 @@ legacy `main`).
 
 ### The base — and the proof
 
-**Current base (2026-12-12), from which the next merge starts:**
+**Current base (2026-12-25), from which the next merge starts:**
 
 ```
-BASE = bae35a929378a6ea4da41c010c2bf7133c503a06
-     = "chore(release): bumped to v3.52.1" (tag v3.52.1, upstream/version-3, 2026-12-11)
+BASE = 92b117a039cf0fbb075f3c39661140f4d83474dc
+     = "chore(release): bumped to v3.52.2" (tag v3.52.2, upstream/version-3, 2026-12-22)
 ```
 
-The tag is contained in our `version-15` since the merge of 2026-12-12
-(`git merge-base --is-ancestor v3.52.1 origin/version-15` holds), so the next
+The tag is contained in our `version-15` since the merge of 2026-12-25
+(`git merge-base --is-ancestor v3.52.2 origin/version-15` holds), so the next
 merge-base is that tag. The base below is the one of 2026-09-04, kept as history.
 
 ```
@@ -211,6 +211,27 @@ Shims for Frappe 15 (each marked, each to drop at the move to Frappe 16):
 | `insights_dashboard_v3.py` `create_preview_file` | `file.flags.drive_sets_url = True` | suite's Drive override refuses a File whose URL changes unless Drive says so; a preview belongs to no Drive row. Inert while no preview service is configured |
 | `patches/drop_underscore_from_table_restrictions.py` | the LIKE filter is `%_.%` | Frappe 15 escapes the backslash of a LIKE value, so `%\\_.%` found nothing and no restriction was rewritten |
 | `insights/tests/frappe_compat.py`, `tests/base.py` (`patch_hooks`, `_callSetUp`, `FakeDataSource.get_password`), `tests/factories.py` (`create_user` keeps a System User) and the tests that name them | the Frappe 16 names the upstream tests use, with their Frappe 15 spelling; the tests that run a script query are skipped where server scripts are off | upstream's CI runs on Frappe 16 only: `frappe.client_cache`, `ServiceUnavailableError`, `response_headers`, `patch_hooks`, `as_dict(ignore_computed_child_tables)`, the `/desk` route, mysqlclient's error classes. One `AttributeError` in `test_v2_block`'s `before_class` after a table rename left the table missing and failed ~140 tests that came after it |
+
+### The 2026-12-25 merge — `upstream/version-3` (v3.52.2), whole
+
+```
+MERGED = 92b117a039cf0fbb075f3c39661140f4d83474dc
+       = "chore(release): bumped to v3.52.2", upstream/version-3, 2026-12-22
+BEFORE = 8014b0ef66 (v3.52.1 and our work since 2026-12-12)
+```
+
+11 upstream commits, 9 files, no conflict. What they bring:
+
+- **a local DuckDB or SQLite source opens only a file inside the site's private files**
+  (`connectors/local_files.py`, new). Its database name was joined onto that folder, so a name with `..` or an
+  absolute path opened another file of the host, and DuckDB created the one it did not find. Saving such a source is
+  now refused with its reason, and a connection test is refused before anything opens;
+- a DuckDB name is read as remote only when it is an http(s) address with a host, and the address and the name of a
+  remote source are quoted in the SQL;
+- the JSON columns read on PostgreSQL (`3663d6c2`) were already here: v3.52.1 carried the same content.
+
+Nothing of ours was in those lines: no shim added, none to drop, no front change (the committed build stays valid),
+no patch, no doctype change. The upstream radar names no line that narrows a screen.
 
 ### What cannot carry a comment
 
