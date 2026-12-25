@@ -155,12 +155,14 @@ const loadFailureTitle = computed(
 							v-if="workbook.doc.queries.length"
 							class="text-center text-lg leading-4 text-ink-gray-4"
 						>
-							This tab doesn't exist <br />
-							Try switching to another tab
+							<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
+							{{ __('This tab does not exist') }} <br />
+							{{ __('Try switching to another tab') }}
 						</p>
 						<p v-else class="text-center text-lg leading-5 text-ink-gray-4">
-							You haven't added any queries yet <br />
-							Click on the "+" button to add a new query
+							<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
+							{{ __('You have not added any queries yet') }} <br />
+							{{ __('Click on the + button to add a new query') }}
 						</p>
 					</div>
 				</div>

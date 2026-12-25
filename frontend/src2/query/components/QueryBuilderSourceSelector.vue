@@ -17,14 +17,17 @@ const showSourceSelectorDialog = ref(true)
 				<div class="rounded-full bg-surface-orange-1 p-3">
 					<DatabaseZap class="h-5 w-5 text-ink-orange-5/70" stroke-width="1.5" />
 				</div>
-				<p class="font-medium">No Table Selected</p>
+				<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
+				<p class="font-medium">{{ __('No Table Selected') }}</p>
 				<span class="text-sm leading-4 text-ink-gray-5">
-					Select a source table to start building your query.
+					<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
+					{{ __('Select a source table to start building your query.') }}
 					<br />
-					You can also select a query as a source.
+					{{ __('You can also select a query as a source.') }}
 				</span>
 				<Button class="mt-2" variant="outline" @click="showSourceSelectorDialog = true">
-					Open Selector
+					<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
+					{{ __('Open Selector') }}
 				</Button>
 			</div>
 		</div>

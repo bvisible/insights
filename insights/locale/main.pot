@@ -7912,3 +7912,82 @@ msgstr ""
 msgid "“{0}” will be added to this workbook as a new query."
 msgstr ""
 
+#: frontend/src2/workbook/Workbook.vue:165
+msgid "Click on the + button to add a new query"
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:56
+msgid "Create queries with a python script"
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:28
+msgid "Create queries with a visual interface"
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:42
+msgid "Create queries with raw SQL"
+msgstr ""
+
+msgid "Group By"
+msgstr ""
+
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:21
+msgid "No Table Selected"
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookSidebar.vue:63
+msgid "No charts"
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookSidebar.vue:34
+msgid "No queries"
+msgstr ""
+
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:30
+msgid "Open Selector"
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:26
+msgid "Query Builder"
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:41
+msgid "SQL Editor"
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:55
+msgid "Script Editor"
+msgstr ""
+
+#: frontend/src2/dashboard/DashboardShareDialog.vue:166
+#: frontend/src2/workbook/WorkbookShareDialog.vue:137
+msgid "Search by name or email"
+msgstr ""
+
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:24
+msgid "Select a source table to start building your query."
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:16
+msgid "Select an interface to start"
+msgstr ""
+
+#: frontend/src2/workbook/Workbook.vue:159
+msgid "This tab does not exist"
+msgstr ""
+
+#: frontend/src2/workbook/Workbook.vue:160
+msgid "Try switching to another tab"
+msgstr ""
+
+#: frontend/src2/workbook/WorkbookNavbar.vue:33
+msgid "Untitled Workbook"
+msgstr ""
+
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:26
+msgid "You can also select a query as a source."
+msgstr ""
+
+#: frontend/src2/workbook/Workbook.vue:164
+msgid "You have not added any queries yet"
+msgstr ""

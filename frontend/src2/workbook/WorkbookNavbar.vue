@@ -26,10 +26,11 @@ const workbook = inject(workbookKey)!
 				</slot>
 			</div>
 			<div class="flex flex-1 items-center justify-center">
+				<!-- //// Neoffice — the placeholder was in English only (neoffice-maintenance#1354) -->
 				<ContentEditable
 					class="font-medium !text-ink-gray-7 !gap-1.5"
 					:modelValue="workbook.doc.title"
-					placeholder="Untitled Workbook"
+					:placeholder="__('Untitled Workbook')"
 					@returned="workbook.doc.title = $event"
 					@blur="workbook.doc.title = $event"
 				>

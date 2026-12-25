@@ -160,17 +160,19 @@ function addSharedUser() {
 				<div class="flex flex-col">
 					<div class="mb-4 flex w-full gap-2">
 						<div class="flex-1">
+							<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
 							<UserSelector
 								v-model="selectedUserEmail"
-								placeholder="Search by name or email"
+								:placeholder="__('Search by name or email')"
 								:hide-users="peopleWithAccess.map((u) => u.email)"
 								shares-with-roles
 							/>
 						</div>
+						<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
 						<Button
 							class="flex-shrink-0"
 							variant="solid"
-							label="Share"
+							:label="__('Share')"
 							:disabled="!selectedUserEmail"
 							@click="addSharedUser"
 						></Button>

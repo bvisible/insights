@@ -131,19 +131,21 @@ function updatePermissions() {
 				<hr class="my-2 border-t border-outline-gray-1" />
 				<div class="flex w-full gap-2">
 					<div class="flex-1">
+						<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
 						<UserSelector
 							v-model="selectedUserEmail"
-							placeholder="Search by name or email"
+							:placeholder="__('Search by name or email')"
 							allow-custom-email
 							:hide-users="
 								userPermissions.filter((u) => u.access).map((u) => u.email)
 							"
 						/>
 					</div>
+					<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
 					<Button
 						class="flex-shrink-0"
 						variant="solid"
-						label="Share"
+						:label="__('Share')"
 						:disabled="!selectedUserEmail"
 						@click="shareWorkbook"
 					></Button>

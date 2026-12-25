@@ -2406,7 +2406,7 @@ msgstr "Grouper et résumer"
 #: frontend/src2/query/components/SummarySelectorDialog.vue:107
 #: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
 msgid "Group By"
-msgstr ""
+msgstr "Grouper par"
 
 #: frontend/src2/query/components/AddOperationPopover.vue:69
 msgid "Group rows by columns and summarize the data"
@@ -8277,3 +8277,80 @@ msgstr "L'alerte « {0} » a été désactivée."
 #: frontend/src2/query/components/AlertSetupDialog.vue:101
 msgid "Alert \"{0}\" has been enabled."
 msgstr "L'alerte « {0} » a été activée."
+
+#: frontend/src2/workbook/Workbook.vue:165
+msgid "Click on the + button to add a new query"
+msgstr "Cliquez sur le bouton + pour ajouter une nouvelle requête"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:56
+msgid "Create queries with a python script"
+msgstr "Créez des requêtes avec un script Python"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:28
+msgid "Create queries with a visual interface"
+msgstr "Créez des requêtes avec une interface visuelle"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:42
+msgid "Create queries with raw SQL"
+msgstr "Créez des requêtes en SQL brut"
+
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:21
+msgid "No Table Selected"
+msgstr "Aucune table sélectionnée"
+
+#: frontend/src2/workbook/WorkbookSidebar.vue:63
+msgid "No charts"
+msgstr "Aucun graphique"
+
+#: frontend/src2/workbook/WorkbookSidebar.vue:34
+msgid "No queries"
+msgstr "Aucune requête"
+
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:30
+msgid "Open Selector"
+msgstr "Ouvrir le sélecteur"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:26
+msgid "Query Builder"
+msgstr "Générateur de requêtes"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:41
+msgid "SQL Editor"
+msgstr "Éditeur SQL"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:55
+msgid "Script Editor"
+msgstr "Éditeur de script"
+
+#: frontend/src2/dashboard/DashboardShareDialog.vue:166
+#: frontend/src2/workbook/WorkbookShareDialog.vue:137
+msgid "Search by name or email"
+msgstr "Rechercher par nom ou courriel"
+
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:24
+msgid "Select a source table to start building your query."
+msgstr "Sélectionnez une table source pour commencer à créer votre requête."
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:16
+msgid "Select an interface to start"
+msgstr "Sélectionnez une interface pour commencer"
+
+#: frontend/src2/workbook/Workbook.vue:159
+msgid "This tab does not exist"
+msgstr "Cet onglet n'existe pas"
+
+#: frontend/src2/workbook/Workbook.vue:160
+msgid "Try switching to another tab"
+msgstr "Essayez de passer à un autre onglet"
+
+#: frontend/src2/workbook/WorkbookNavbar.vue:33
+msgid "Untitled Workbook"
+msgstr "Classeur sans titre"
+
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:26
+msgid "You can also select a query as a source."
+msgstr "Vous pouvez aussi choisir une requête comme source."
+
+#: frontend/src2/workbook/Workbook.vue:164
+msgid "You have not added any queries yet"
+msgstr "Vous n'avez pas encore ajouté de requête"

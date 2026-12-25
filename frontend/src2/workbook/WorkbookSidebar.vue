@@ -30,7 +30,8 @@ const activeQueryName = computed(() => {
 		<WorkbookSidebarFolders
 			v-bind="{
 				title: __('Queries'),
-				emptyMessage: 'No queries',
+				/* //// Neoffice — was in English only */
+				emptyMessage: __('No queries'),
 				items: workbook.doc.queries,
 				itemKey: 'name',
 				type: 'query',
@@ -58,7 +59,8 @@ const activeQueryName = computed(() => {
 		<WorkbookSidebarFolders
 			v-bind="{
 				title: __('Charts'),
-				emptyMessage: 'No charts',
+				/* //// Neoffice — was in English only */
+				emptyMessage: __('No charts'),
 				items: workbook.doc.charts,
 				itemKey: 'name',
 				type: 'chart',
@@ -76,7 +78,8 @@ const activeQueryName = computed(() => {
 		<WorkbookSidebarListSection
 			v-bind="{
 				title: __('Dashboards'),
-				emptyMessage: 'No dashboards',
+				/* //// Neoffice — was in English only */
+				emptyMessage: __('No dashboards'),
 				items: workbook.doc.dashboards,
 				itemKey: 'name',
 				add: workbook.addDashboard,

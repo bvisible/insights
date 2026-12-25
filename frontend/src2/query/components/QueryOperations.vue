@@ -274,7 +274,8 @@ const CustomOperationInfo = (props: any) => {
 	<div v-if="query.doc.operations.length" class="flex w-full flex-col px-3.5 py-3">
 		<div class="mb-2 flex h-6 items-center justify-between">
 			<div class="flex items-center gap-1">
-				<div class="text-sm-medium">Operations</div>
+				<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
+				<div class="text-sm-medium">{{ __('Operations') }}</div>
 			</div>
 			<div></div>
 		</div>
