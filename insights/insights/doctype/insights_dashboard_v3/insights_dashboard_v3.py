@@ -1156,7 +1156,13 @@ def create_preview_file(content: bytes, dashboard_name: str):
     # //// once with its name and again with the URL its content gets. A preview belongs to no Drive row.
     # //// (keep as long as suite's File override holds that rule)
     file.flags.drive_sets_url = True
-    file.save()
+    # //// Neoffice — upstream saves as whoever changed the dashboard, but the render before left the file to Administrator:
+    # //// from the second change on, everyone but a System Manager was refused and the picture stayed the old one. The callers
+    # //// have checked who may change the dashboard. Only a file a render left is taken over: one a person made under this
+    # //// name still goes through its own permissions, or its owner would download the picture.
+    # //// (remove once upstream saves its own preview file whoever renders it)
+    drawn_before = file.owner == "Administrator" and not file.attached_to_doctype
+    file.save(ignore_permissions=drawn_before)
     if file.owner != "Administrator":
         file.db_set("owner", "Administrator", update_modified=False)
 
