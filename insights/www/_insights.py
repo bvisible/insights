@@ -24,4 +24,7 @@ def get_context(context):
         "is_fc_site": is_fc_site(),
         "socketio_port": frappe.conf.get("socketio_port"),
         "insights_path": f"/{insights_path}",
+        # //// Neoffice — the reader's language. The page is `<html lang="en">` for everybody and upstream writes
+        # //// « 2 weeks ago » whatever the language; `helpers/timeAgo.ts` reads it (neoffice-maintenance#1354).
+        "user_lang": frappe.local.lang or "en",
     }

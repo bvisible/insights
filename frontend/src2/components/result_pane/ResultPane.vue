@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useTimeAgo } from '@vueuse/core'
+//// Neoffice — the reader's language, not VueUse's English words (neoffice-maintenance#1354)
+import { useTimeAgo } from '../../helpers/timeAgo'
 import { Button, LoadingIndicator } from 'frappe-ui'
 import { Search, Table2Icon, TriangleAlert } from 'lucide-vue-next'
 import { computed, provide, ref, watch } from 'vue'

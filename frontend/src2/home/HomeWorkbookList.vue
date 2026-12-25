@@ -3,7 +3,8 @@ import { Avatar, createResource } from 'frappe-ui'
 import { ArrowUpRight, Book } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import dayjs from '../helpers/dayjs'
+//// Neoffice — the reader's language, not VueUse's English words (neoffice-maintenance#1354)
+import { timeAgo } from '../helpers/timeAgo'
 import { __ } from '../translation'
 
 const router = useRouter()
@@ -55,7 +56,8 @@ watch(searchQuery, (query) => {
 						<span class="ml-1.5">{{ row.owner_name }}</span>
 					</div>
 					<div class="flex-1 text-sm text-ink-gray-4">
-						{{ (dayjs(row.creation) as any).fromNow() }}
+						<!-- //// Neoffice — in the reader's language, upstream's dayjs says it in English -->
+						{{ timeAgo(row.creation) }}
 					</div>
 				</li>
 			</ul>

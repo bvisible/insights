@@ -1,4 +1,5 @@
-import { useTimeAgo } from '@vueuse/core'
+//// Neoffice — the reader's language, not VueUse's English words (neoffice-maintenance#1354)
+import { useTimeAgo } from '../helpers/timeAgo'
 import { call } from 'frappe-ui'
 import { defineAsyncComponent, h, reactive, ref, watch, type Ref } from 'vue'
 import { showErrorToast, toOptions } from '../helpers'
