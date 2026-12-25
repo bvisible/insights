@@ -25,7 +25,7 @@ import frappe
 
 from insights.patches.retire_shares_of_accounts_without_an_insights_role import execute as retire_shares
 from insights.permissions import SHARED_DOCTYPES, has_doc_permission
-from insights.resolver import may_read
+from insights.resolver import SharedWithRoles, may_read, resolve_for_read
 from insights.tests.base import InsightsIntegrationTestCase
 from insights.tests.factories import (
     DT,
@@ -163,9 +163,13 @@ class TestAReaderNeverSeesMoreThanAVisitor(InsightsIntegrationTestCase):
         self.assertEqual(self.shares_of(PORTAL, STAFF), 0)
 
     def test_a_share_goes_when_its_person_loses_the_insights_role(self):
-        holder = create_user(HOLDER, first_name="Reader", last_name="Holder", roles=[DESK_ROLE, "Insights User"])
+        holder = create_user(
+            HOLDER, first_name="Reader", last_name="Holder", roles=[DESK_ROLE, "Insights User"]
+        )
         private = self.content["Private"][DT.CHART]
-        frappe.share.add(DT.CHART, private, user=HOLDER, read=1, notify=0, flags={"ignore_share_permission": True})
+        frappe.share.add(
+            DT.CHART, private, user=HOLDER, read=1, notify=0, flags={"ignore_share_permission": True}
+        )
         with as_user(HOLDER):
             self.assertTrue(frappe.has_permission(DT.CHART, "read", doc=private, user=HOLDER))
 
@@ -185,6 +189,29 @@ class TestAReaderNeverSeesMoreThanAVisitor(InsightsIntegrationTestCase):
             self.assertEqual(
                 self.levels_read_by(PORTAL, doctype), self.levels_read_by(GUEST, doctype), doctype
             )
+
+    def test_a_portal_account_is_refused_with_the_words_a_visitor_gets(self):
+        """The refusal of a board shared with roles names them to a desk account, who can ask an admin for one."""
+        dashboard = self.content["Roles"][DT.DASHBOARD]
+        doc = frappe.get_doc(DT.DASHBOARD, dashboard)
+        doc.set("visible_to_roles", [{"role": "Report Manager"}])
+        doc.save(ignore_permissions=True)
+        self.addCleanup(self.share_with_the_desk_again, dashboard)
+
+        refusals = {}
+        for user in (GUEST, PORTAL, STAFF):
+            with as_user(user), self.assertRaises(frappe.PermissionError) as raised:
+                resolve_for_read(DT.DASHBOARD, dashboard)
+            refusals[user] = (type(raised.exception), str(raised.exception))
+
+        self.assertEqual(refusals[PORTAL], refusals[GUEST])
+        self.assertIs(refusals[STAFF][0], SharedWithRoles)
+
+    @staticmethod
+    def share_with_the_desk_again(dashboard):
+        doc = frappe.get_doc(DT.DASHBOARD, dashboard)
+        doc.set("visible_to_roles", [{"role": "Desk User"}])
+        doc.save(ignore_permissions=True)
 
     def test_a_desk_account_without_an_insights_role_reads_what_is_open_to_it(self):
         for doctype in (DT.CHART, DT.DASHBOARD):

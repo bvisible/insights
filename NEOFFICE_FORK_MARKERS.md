@@ -204,6 +204,7 @@ Shims for Frappe 15 (each marked, each to drop at the move to Frappe 16):
 | `telemetry_scan.py` | the import of `is_pulse_enabled` is guarded (unchanged) | our frappe predates Pulse |
 | `permissions.py` `drop_shares_of_an_account_without_an_insights_role` (hook `User.on_change`) and `patches/retire_shares_of_accounts_without_an_insights_role.py` | the shares that name an account with no Insights role are removed, when its role goes and once for the rows that exist | frappe reads a share *after* the controller has refused, on 15 and 16: `frappe.client.get` returned a query to a portal account holding a stale share. Found by the three-identity probe of the merge; kept as long as frappe orders the checks that way |
 | `permissions.py` `has_doc_permission` | `docs is None` answers False | the F6 guard of our security suite, lost in the merge: a doctype declared in `PERMISSION_DOCTYPES` without a query builder is refused, not left to fail on a `None` |
+| `resolver.py` `roles_to_ask_for` | a portal account is spared like `Guest` | upstream names the roles a board is shared with to every signed-in reader who holds none of them, a portal account included (25.12, seen on the 13 boards the apps ship for Frappe 16). Goes when upstream stops naming roles to a Website User |
 | `compat.py` `is_unset_date`, read by `sql_functions.py` and `patches/report_upgrade_items.py` | a blank Date is told by its year | `strftime("%Y")` prints year 1 as `1` on Linux, so `get_date_str(value) != "0001-01-01"` never matched and a blank fiscal-year start answered 0001-01-01 |
 | `insights_team.py` `get_users_with_role` | imported where it is used | Frappe 15's role module imports `frappe.client`, which pulls openpyxl and numpy into every worker that loads the permission hooks (`test_request_imports`) |
 | `hooks.py` `insights_path` | `frappe.conf` read inside a `try`, the default path on `RuntimeError` | `bench generate-pot-file` of Frappe 15 loads the hooks with no site bound, upstream's line raised "object is not bound" and no POT could be made |
@@ -413,6 +414,7 @@ The decisions an upstream merge must not undo. `scripts/fork_contracts.py` of `b
 | Contract | Rule | Pattern | Why |
 |---|---|---|---|
 | `insights/permissions.py` | present | `reads_as_guest` | #1195: a portal account reads what an anonymous visitor reads, never more |
+| `insights/resolver.py` | present | `is_portal_account\(\)` | #1195: the refusal of a board shared with roles names those roles to a desk account only; a portal account gets the words a visitor gets |
 | `insights/permissions.py` | present | `def deny_without_insights_role` | #1195: a workbook is not read by an account without an Insights role |
 | `insights/insights/doctype/insights_workbook/insights_workbook.py` | present | `deny_without_insights_role` | #1195: the workbook has no visibility, so its controller carries the rule |
 | `frontend/src2/App.vue` | present | `NeoCockpitInsightsSidebar` | ADR-015: the shared Neoffice chrome on every surface |

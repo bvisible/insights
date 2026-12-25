@@ -21,7 +21,9 @@ from frappe import _
 from frappe.permissions import has_user_permission
 
 from insights.not_permitted import refuse, refused_doctypes
-from insights.permissions import has_doc_permission, reach
+
+# //// Neoffice — `is_portal_account` is ours: a portal account is answered like a visitor (see roles_to_ask_for)
+from insights.permissions import has_doc_permission, is_portal_account, reach
 
 DASHBOARD = "Insights Dashboard v3"
 CHART = "Insights Chart v3"
@@ -120,7 +122,10 @@ def roles_to_ask_for(doc) -> list[str]:
     A reader who holds one was refused for another reason, such as a User
     Permission, and a guest is asked to sign in, so neither gets a role to ask for.
     """
-    if frappe.session.user == "Guest":
+    # //// Neoffice — a portal account is answered like a visitor: upstream spares only Guest, so a customer signed in to
+    # //// the portal read the names of the roles a board is shared with, which no visitor reads (see is_portal_account).
+    # //// (remove if upstream stops naming roles to a Website User)
+    if frappe.session.user == "Guest" or is_portal_account():
         return []
     roles = reach(doc)[1]
     if roles & set(frappe.get_roles()):
