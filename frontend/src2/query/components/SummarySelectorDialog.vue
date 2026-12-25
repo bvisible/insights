@@ -93,14 +93,18 @@ function confirmSelections() {
 		<template #default>
 			<div class="min-w-[36rem] rounded-6 bg-surface-base px-4 pb-6 pt-5 text-base sm:px-6">
 				<div class="flex items-center justify-between pb-4">
-					<h3 class="text-3xl-semibold leading-6 text-ink-gray-8">Summarize</h3>
+					<!-- //// Neoffice — the words of this window go through __() so the catalogue can say them (neoffice-maintenance#1354) -->
+					<h3 class="text-3xl-semibold leading-6 text-ink-gray-8">
+						{{ __('Summarize') }}
+					</h3>
 					<Button variant="ghost" @click="showDialog = false" icon="lucide-x" size="md">
 					</Button>
 				</div>
 				<div class="flex flex-col gap-4">
 					<div class="flex gap-4">
 						<div class="flex-1 flex-shrink-0">
-							<p class="mb-1.5 text-p-sm text-ink-gray-5">Group By</p>
+							<!-- //// Neoffice — __() added, as above -->
+							<p class="mb-1.5 text-p-sm text-ink-gray-5">{{ __('Group By') }}</p>
 							<div class="flex flex-col gap-2">
 								<DimensionPicker
 									v-for="(dimension, idx) in dimensions"
@@ -114,11 +118,13 @@ function confirmSelections() {
 								class="mt-1.5 text-left text-xs text-ink-gray-5 hover:underline"
 								@click="addDimension"
 							>
-								+ Add
+								<!-- //// Neoffice — __() added, as above -->
+								+ {{ __('Add') }}
 							</button>
 						</div>
 						<div class="flex-1 flex-shrink-0">
-							<p class="mb-1.5 text-p-sm text-ink-gray-5">Aggregate</p>
+							<!-- //// Neoffice — __() added, as above -->
+							<p class="mb-1.5 text-p-sm text-ink-gray-5">{{ __('Aggregate') }}</p>
 							<div class="flex flex-col gap-2">
 								<MeasurePicker
 									v-for="(measure, idx) in measures"
@@ -132,15 +138,21 @@ function confirmSelections() {
 								class="mt-1.5 text-left text-xs text-ink-gray-5 hover:underline"
 								@click="addMeasure"
 							>
-								+ Add
+								<!-- //// Neoffice — __() added, as above -->
+								+ {{ __('Add') }}
 							</button>
 						</div>
 					</div>
 					<div class="mt-2 flex justify-end">
 						<div class="flex gap-2">
-							<Button label="Clear" variant="outline" @click="resetSelections" />
+							<!-- //// Neoffice — __() added, as above, on both buttons -->
 							<Button
-								label="Done"
+								:label="__('Clear')"
+								variant="outline"
+								@click="resetSelections"
+							/>
+							<Button
+								:label="__('Done')"
 								variant="solid"
 								:disabled="!areAllMeasuresValid && !areAllDimensionsValid"
 								@click="confirmSelections"

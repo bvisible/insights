@@ -19,6 +19,7 @@ import {
 } from '../../types/query.types'
 import { tableLabel } from '../../data_source/data_source'
 import { workbookKey } from '../../workbook/workbook_key'
+import { __ } from '../../translation' // //// Neoffice — added import, for SummarizeInfo below
 import { query_operation_types } from '../helpers'
 import { Query } from '../query'
 import AddOperationPopover from './AddOperationPopover.vue'
@@ -192,11 +193,13 @@ const SummarizeInfo = (props: any) => {
 
 	return (
 		<div class="flex flex-wrap items-baseline gap-1 text-ink-gray-6">
-			<p>Summarize</p>
+			{/* //// Neoffice — __() added, here and on « by » (neoffice-maintenance#1354) */}
+			<p>{__('Summarize')}</p>
 			{measures.map((measure, idx) => (
 				<Element>{measure.measure_name}</Element>
 			))}
-			<p>by</p>
+			{/* //// Neoffice — __() added, as above */}
+			<p>{__('by')}</p>
 			{dimensions.map((dimension, idx) => (
 				<Element>{dimension.column_name}</Element>
 			))}
