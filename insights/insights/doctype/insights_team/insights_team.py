@@ -9,7 +9,9 @@ import frappe
 
 # //// Neoffice — `get_users` of frappe's role module is imported where it is used: see get_users_with_role below.
 from frappe.model.document import Document
-from frappe.utils.caching import site_cache
+
+# //// Neoffice — upstream: site_cache, see clear_cache() below.
+from frappe.utils.caching import redis_cache
 
 from insights import user_permissions
 from insights.not_permitted import refuse
@@ -54,6 +56,20 @@ class InsightsTeam(Document):
         team_name: DF.Data
         team_permissions: DF.Table[InsightsResourcePermission]
     # end: auto-generated types
+
+    # //// Neoffice — added. The Admin team mirrors the role: set_admin_roles() gives the role to a member this save adds,
+    # //// and a member the team already held who no longer holds the role leaves the team here. Not in validate, which a
+    # //// migrate skips. (to delete when upstream lets the role decide, see is_admin)
+    def before_validate(self):
+        before = self.get_doc_before_save()
+        if self.team_name != "Admin" or not before:
+            return
+        lost = {m.user for m in before.team_members} - {
+            "Administrator",
+            *get_users_with_role("Insights Admin"),
+        }
+        if lost:
+            self.set("team_members", [m for m in self.team_members if m.user not in lost])
 
     def validate(self):
         if frappe.flags.in_migrate or frappe.flags.in_install:
@@ -186,13 +202,11 @@ def update_admin_team(user, method=None):
             return
 
         roles = user.get("roles", [])
-        is_user = next((True for role in roles if role.role == "Insights User"), False)
         is_admin = next((True for role in roles if role.role == "Insights Admin"), False)
-        if not is_user and not is_admin:
-            return
-
+        # //// Neoffice — upstream returns here for a user who holds neither Insights role. The row of the Admin team goes
+        # //// with the role, whatever else the user holds; Administrator is an admin without it.
         admin_members = admin_team_members()
-        if not is_admin and user.name in admin_members:
+        if not is_admin and user.name in admin_members and user.name != "Administrator":
             clear_cache()
             frappe.db.delete(
                 "Insights Team Member",
@@ -201,6 +215,8 @@ def update_admin_team(user, method=None):
                     "user": user.name,
                 },
             )
+            # //// Neoffice — added, see there.
+            forget_roles(user.name)
         if is_admin and user.name not in admin_team_members():
             # the cache misses rows written directly, like the delete above
             team = frappe.get_doc("Insights Team", "Admin")
@@ -231,13 +247,24 @@ def remove_deleted_user(user, method=None):
     clear_cache()
 
 
+# //// Neoffice — upstream keeps these answers in the memory of each process (site_cache) and clears them in the process
+# //// that saves, so the others answer from before the change. They are kept in redis, which every process reads. They
+# //// are cleared once more when the transaction ends: until the commit another process still reads the old rows, and
+# //// would store them again. (to delete when upstream shares these answers between processes)
 def clear_cache():
+    drop_cached_answers()
+    frappe.db.after_commit.add(drop_cached_answers)
+    frappe.db.after_rollback.add(drop_cached_answers)
+
+
+def drop_cached_answers():
     get_teams.clear_cache()
-    admin_team_members.clear_cache()
+    # //// Neoffice — upstream clears admin_team_members() here, which is not cached any more.
     _get_allowed_resources_for_user.clear_cache()
 
 
-@site_cache(ttl=60 * 60 * 24)
+# //// Neoffice — upstream: site_cache, see clear_cache().
+@redis_cache(ttl=60 * 60 * 24)
 def get_teams(user):
     Team = frappe.qb.DocType("Insights Team")
     TeamMember = frappe.qb.DocType("Insights Team Member")
@@ -252,7 +279,7 @@ def get_teams(user):
     ) or []
 
 
-@site_cache(ttl=60 * 60 * 24)
+# //// Neoffice — upstream caches this one too; only update_admin_team reads it now, and it needs the rows as they are.
 def admin_team_members():
     return frappe.get_all(
         "Insights Team Member",
@@ -261,10 +288,10 @@ def admin_team_members():
     )
 
 
+# //// Neoffice — upstream asks the Admin team (`user in admin_team_members()`). The role decides, the team mirrors it
+# //// (update_admin_team, set_admin_roles), and frappe shares a user's roles between processes.
 def is_admin(user):
-    return (
-        user == "Administrator" or user in admin_team_members() or "System Manager" in frappe.get_roles(user)
-    )
+    return user == "Administrator" or bool({"Insights Admin", "System Manager"} & set(frappe.get_roles(user)))
 
 
 def get_allowed_resources_for_user(resource_type, user=None):
@@ -272,7 +299,8 @@ def get_allowed_resources_for_user(resource_type, user=None):
     return _get_allowed_resources_for_user(resource_type, user)
 
 
-@site_cache(ttl=60 * 60 * 24)
+# //// Neoffice — upstream: site_cache, see clear_cache().
+@redis_cache(ttl=60 * 60 * 24)
 def _get_allowed_resources_for_user(resource_type, user):
     permsisions_disabled = not frappe.db.get_single_value("Insights Settings", "enable_permissions")
     if permsisions_disabled or is_admin(user):
@@ -456,6 +484,9 @@ def check_table_restriction(table_name: str, restriction: str) -> None:
 
 
 def remove_admin_role(users):
+    # //// Neoffice — added import, for the end of the loop. Here because insights.permissions imports this module.
+    from insights.permissions import drop_shares_of_an_account_without_an_insights_role
+
     for user in users:
         frappe.db.delete(
             "Has Role",
@@ -465,6 +496,17 @@ def remove_admin_role(users):
                 "role": "Insights Admin",
             },
         )
+        # //// Neoffice — upstream stops at the row. The User is not saved here, so its cached roles, and the shares that
+        # //// go with the last Insights role (on_change of the User), are dropped by hand.
+        forget_roles(user)
+        if frappe.db.exists("User", user):
+            drop_shares_of_an_account_without_an_insights_role(frappe.get_doc("User", user))
+
+
+# //// Neoffice — added. Once more after the commit, for the reason clear_cache() gives.
+def forget_roles(user):
+    frappe.clear_cache(user=user)
+    frappe.db.after_commit.add(functools.partial(frappe.clear_cache, user=user))
 
 
 def give_admin_role(users):
