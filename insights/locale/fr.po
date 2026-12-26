@@ -8354,3 +8354,88 @@ msgstr "Vous pouvez aussi choisir une requête comme source."
 #: frontend/src2/workbook/Workbook.vue:164
 msgid "You have not added any queries yet"
 msgstr "Vous n'avez pas encore ajouté de requête"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Equals"
+msgstr "Égal à"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Not equals"
+msgstr "Différent de"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Like"
+msgstr "Contient"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Not like"
+msgstr "Ne contient pas"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "In"
+msgstr "Parmi"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Not in"
+msgstr "Hors de"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Is"
+msgstr "Est"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Between"
+msgstr "Entre"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Timespan"
+msgstr "Période"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Greater than"
+msgstr "Plus grand que"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Less than"
+msgstr "Plus petit que"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Greater than or equal to"
+msgstr "Plus grand ou égal à"
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Less than or equal to"
+msgstr "Plus petit ou égal à"
+
+#: frontend/sharedWords.js
+msgctxt "A filter row"
+msgid "Where"
+msgstr "Où"
+
+#: frontend/sharedWords.js
+msgctxt "A filter row"
+msgid "And"
+msgstr "Et"
+
+#: frontend/sharedWords.js
+msgctxt "A filter value"
+msgid "Set"
+msgstr "Renseigné"
+
+#: frontend/sharedWords.js
+msgctxt "A filter value"
+msgid "Not Set"
+msgstr "Non renseigné"

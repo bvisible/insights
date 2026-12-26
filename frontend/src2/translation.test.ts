@@ -1,0 +1,105 @@
+//// Neoffice — added file (no upstream equivalent): « Refresh » stayed in English on a shared dashboard and on the
+//// picture of every dashboard, and so did the « Filter » button of the lists (neoffice-maintenance#1354).
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { computed, createApp } from 'vue'
+import sharedWords, { SHARED_WORDS, translateWords } from '../sharedWords.js'
+
+const requests: { transform: (data: Record<string, string>) => void }[] = []
+vi.mock('frappe-ui', () => ({ createResource: (options: any) => requests.push(options) }))
+
+const FRENCH = {
+	Refresh: 'Actualiser',
+	Like: "J'aime",
+	'Like:Filter operator': 'Contient',
+	'{0} of {1}': '{0} sur {1}',
+}
+
+async function load() {
+	vi.resetModules()
+	requests.length = 0
+	const module = await import('./translation')
+	module.translationPlugin(createApp({}) as any)
+	return { ...module, arrive: () => requests[0].transform(FRENCH) }
+}
+
+beforeEach(() => void vi.stubGlobal('window', {}))
+afterEach(() => void vi.unstubAllGlobals())
+
+describe('the catalogue', () => {
+	it('is read again by what was drawn before it arrived', async () => {
+		const { __, arrive } = await load()
+		const actions = computed(() => [{ label: __('Refresh') }])
+		expect(actions.value[0].label).toBe('Refresh')
+		arrive()
+		expect(actions.value[0].label).toBe('Actualiser')
+	})
+
+	it('is read again through a table already built', async () => {
+		const { __, arrive, translatedTable } = await load()
+		const table = translatedTable(() => ({ refresh: __('Refresh') }))
+		table()
+		const label = computed(() => table().refresh)
+		expect(label.value).toBe('Refresh')
+		arrive()
+		expect(label.value).toBe('Actualiser')
+	})
+
+	it('answers to the form of Insights and to the one of Frappe', async () => {
+		const { __, arrive } = await load()
+		arrive()
+		expect(__('{0} of {1}', '2', '5')).toBe('2 sur 5')
+		expect(__('{0} of {1}', [2, 5])).toBe('2 sur 5')
+		expect(__('Like')).toBe("J'aime")
+		expect(__('Like', null, 'Filter operator')).toBe('Contient')
+		expect(__('Refresh', null, 'Filter operator')).toBe('Actualiser')
+		expect(__('Unknown', null, 'Filter operator')).toBe('Unknown')
+	})
+})
+
+describe("Frappe's shared list filter", () => {
+	const ui = join(__dirname, '../node_modules/@framework/ui/src')
+
+	it.each(Object.entries(SHARED_WORDS))(
+		'still writes every word replaced in %s',
+		(end, rules) => {
+			if (!existsSync(ui)) return
+			const missed: string[] = []
+			translateWords(readFileSync(join(ui, end), 'utf8'), rules, (from) => missed.push(from))
+			expect(missed).toEqual([])
+		},
+	)
+
+	it('has no fixed word left in its template', () => {
+		if (!existsSync(ui)) return
+		const id = join(ui, 'components/Filter/Filter.vue')
+		const { code } = sharedWords().transform.call(
+			{ warn: () => {} },
+			readFileSync(id, 'utf8'),
+			id,
+		)!
+		const template = code.slice(0, code.lastIndexOf('</template>'))
+		expect(
+			template.match(/(?<![:\w-])(?:label|aria-label|tooltip|placeholder)="[^"]+"/g),
+		).toBeNull()
+	})
+
+	it('keeps the value of an operator and says its label in the language of the reader', () => {
+		const source =
+			'const STRING_TYPES = [];\nconst op = (value, label) => ({\n  label,\n  value,\n});\nreturn op("like", "Like");'
+		vi.stubGlobal('__', (word: string, _: null, context: string) => `${word}/${context}`)
+		const built = translateWords(source, SHARED_WORDS['/components/Filter/operators.ts'])
+		const operator = new Function(built)()
+		expect(operator.value).toBe('like')
+		expect(operator.label).toBe('Like/Filter operator')
+	})
+
+	it('leaves the other files as they are', () => {
+		const plugin = sharedWords()
+		expect(
+			plugin.transform.call({ warn: () => {} }, 'x', '/a/src2/components/Filter/Filter.vue'),
+		).toBeNull()
+		expect(plugin.transform.call({ warn: () => {} }, 'x', '/frappe/ui/src/index.ts')).toBeNull()
+	})
+})

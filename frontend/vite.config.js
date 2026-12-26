@@ -4,6 +4,8 @@ import fs from 'fs'
 import frappeui from 'frappe-ui/vite'
 import path from 'path'
 import { defineConfig, searchForWorkspaceRoot } from 'vite'
+//// Neoffice — see the file
+import sharedWords from './sharedWords.js'
 
 // The real directory `frappe-ui` resolves to. The dev server serves only what
 // its allow-list covers, and the files it is asked for from there are the Inter
@@ -59,6 +61,8 @@ const tiptapDeps = [
 
 export default defineConfig({
 	plugins: [
+		//// Neoffice — the words of Frappe's shared list filter, in the reader's language
+		sharedWords(),
 		frappeui({
 			frappeProxy: true,
 			lucideIcons: true,

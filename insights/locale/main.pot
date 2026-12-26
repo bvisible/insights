@@ -7991,3 +7991,88 @@ msgstr ""
 #: frontend/src2/workbook/Workbook.vue:164
 msgid "You have not added any queries yet"
 msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Equals"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Not equals"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Like"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Not like"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "In"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Not in"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Is"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Between"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Timespan"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Greater than"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Less than"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Greater than or equal to"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "Filter operator"
+msgid "Less than or equal to"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "A filter row"
+msgid "Where"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "A filter row"
+msgid "And"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "A filter value"
+msgid "Set"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "A filter value"
+msgid "Not Set"
+msgstr ""
