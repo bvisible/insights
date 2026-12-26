@@ -1,6 +1,6 @@
-# //// Neoffice — added file (no upstream equivalent): the role `Insights Admin` says who is an admin, the Admin team
-# //// mirrors it, and every process answers the same (see is_admin and clear_cache in insights_team.py).
-"""The `Insights Admin` role decides who is an admin: named or taken back, at once and in every process."""
+# //// Neoffice — added file (no upstream equivalent): an admin holds the role `Insights Admin` and sits in the Admin team,
+# //// which mirrors it, and every process answers the same (see is_admin and clear_cache in insights_team.py).
+"""An `Insights Admin` role given or taken back counts at once, in every process."""
 
 from contextlib import contextmanager
 from copy import deepcopy
@@ -157,18 +157,24 @@ class TestAnAdminRoleTakenBack(InsightsIntegrationTestCase):
     def test_an_answer_stored_before_the_commit_does_not_outlive_it(self):
         """A second process reads the old rows until the save is committed, and stores them again."""
         self.source_of_a_team(LEAVER)
+        create_user(NEWCOMER, roles="Insights User")
         self.assertEqual(set(get_teams(LEAVER)), {"Admin", TEAM})
-        key = f"{get_teams.__module__}.{get_teams.__qualname__}"
-        old = {name: frappe.cache.get(name) for name in frappe.cache.get_keys(key)}
-        self.assertTrue(old)
+        self.assertTrue(is_admin(LEAVER))
+        old = {}
+        for kept in (get_teams, insights_team.admin_team_members):
+            names = frappe.cache.get_keys(f"{kept.__module__}.{kept.__qualname__}")
+            self.assertTrue(names)
+            old.update({name: frappe.cache.get(name) for name in names})
 
         frappe.delete_doc(DT.TEAM, TEAM, force=True, ignore_permissions=True)
+        create_user(NEWCOMER, roles="Insights Admin")
         for name, value in old.items():
             frappe.cache.set(name, value)
         frappe.db.after_commit.run()
 
         frappe.local.cache = {}
         self.assertEqual(get_teams(LEAVER), ["Admin"])
+        self.assertTrue(is_admin(NEWCOMER))
 
     def save_admin_team(self, members):
         grants = next(team for team in get_teams_page() if team["name"] == "Admin")

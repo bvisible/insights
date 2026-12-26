@@ -59,7 +59,7 @@ class InsightsTeam(Document):
 
     # //// Neoffice — added. The Admin team mirrors the role: set_admin_roles() gives the role to a member this save adds,
     # //// and a member the team already held who no longer holds the role leaves the team here. Not in validate, which a
-    # //// migrate skips. (to delete when upstream lets the role decide, see is_admin)
+    # //// migrate skips. (to delete when upstream drops that row itself)
     def before_validate(self):
         before = self.get_doc_before_save()
         if self.team_name != "Admin" or not before:
@@ -257,9 +257,10 @@ def clear_cache():
     frappe.db.after_rollback.add(drop_cached_answers)
 
 
+# //// Neoffice — added: the body of upstream's clear_cache(), which calls it now and when the transaction ends.
 def drop_cached_answers():
     get_teams.clear_cache()
-    # //// Neoffice — upstream clears admin_team_members() here, which is not cached any more.
+    admin_team_members.clear_cache()
     _get_allowed_resources_for_user.clear_cache()
 
 
@@ -279,7 +280,8 @@ def get_teams(user):
     ) or []
 
 
-# //// Neoffice — upstream caches this one too; only update_admin_team reads it now, and it needs the rows as they are.
+# //// Neoffice — upstream: site_cache, see clear_cache().
+@redis_cache(ttl=60 * 60 * 24)
 def admin_team_members():
     return frappe.get_all(
         "Insights Team Member",
@@ -288,10 +290,14 @@ def admin_team_members():
     )
 
 
-# //// Neoffice — upstream asks the Admin team (`user in admin_team_members()`). The role decides, the team mirrors it
-# //// (update_admin_team, set_admin_roles), and frappe shares a user's roles between processes.
+# //// Neoffice — upstream asks the Admin team alone. Here a member of it holds the role `Insights Admin` too: neither the
+# //// row nor the role is enough by itself (upstream's test_the_script_editor_is_shown_to_whoever_may_save_a_script holds
+# //// the second half).
 def is_admin(user):
-    return user == "Administrator" or bool({"Insights Admin", "System Manager"} & set(frappe.get_roles(user)))
+    if user == "Administrator":
+        return True
+    roles = frappe.get_roles(user)
+    return "System Manager" in roles or ("Insights Admin" in roles and user in admin_team_members())
 
 
 def get_allowed_resources_for_user(resource_type, user=None):
