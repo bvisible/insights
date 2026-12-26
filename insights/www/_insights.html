@@ -21,7 +21,12 @@
 			// Apply the saved theme before first paint to avoid a flash; useTheme()
 			// in main.ts re-affirms this. Keep the 'theme' key/default in sync.
 			try {
-				var t = localStorage.getItem('theme') || 'light'
+				// //// Neoffice — the reader's desk theme comes in the page (page_theme in www/_insights.py), so a dark
+				// //// reader sees no light flash; followReaderTheme() in main.ts goes on with it. Upstream's saved
+				// //// theme stays for a page the server did not render (yarn dev).
+				var t = '{{ boot.page_theme }}'
+				if (['light', 'dark', 'system'].indexOf(t) < 0)
+					t = localStorage.getItem('theme') || 'light'
 				var resolved =
 					t === 'system'
 						? window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -31,7 +36,7 @@
 				document.documentElement.setAttribute('data-theme', resolved)
 			} catch (e) {}
 		</script>
-		<script type="module" crossorigin src="/assets/insights/frontend/assets/main-DGYegxpZ.js"></script>
+		<script type="module" crossorigin src="/assets/insights/frontend/assets/main-ICI-PaIi.js"></script>
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/vue.esm-bundler-BvFwJBRW.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/debounce-CBHZy1lM.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/request-BQ_15w-o.js">
@@ -61,24 +66,23 @@
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/MultiSelect-BucC22JE.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/DateTimePicker-BeVR-aLS.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/KeyboardShortcut-CkweTsnS.js">
-		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/useColorScheme-C50T6a9D.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/charts-rkBNYONk.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/Skeleton-CR4EX9Qx.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/lock-B_5DzVX4.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/refresh-ccw-B0a75kqr.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/triangle-alert-BtBuL4vf.js">
-		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/charts-6cqj6vEA.js">
-		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/delta-FNmTqFS6.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/delta-C9MmyCRH.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/window-JPwF9VqL.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/TitleMark-BINqMr3T.js">
-		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/number-Bh6Ba3P3.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/number-BfC9XbpE.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/app_path-C5vze5hG.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/not_permitted-BusBHQie.js">
-		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/ChartTooltip-CwodmqOs.js">
-		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/ChartLegend-OZgeLa_Z.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/ChartTooltip--rdJyMx5.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/ChartLegend-BixpMAjz.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/ChartContainer-D8CwRQKg.js">
 		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/record_link-D_ZkFMvd.js">
-		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/table-BlyLEjQg.js">
-		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/segment_click-BbSEf6Zy.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/table-BhkOf24c.js">
+		<link rel="modulepreload" crossorigin href="/assets/insights/frontend/assets/segment_click-CD2OJclE.js">
 		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/InputError-BUF_-ge7.css">
 		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/TextInput-CZqEOzWA.css">
 		<link rel="stylesheet" crossorigin href="/assets/insights/frontend/assets/Select-DXGVsN3K.css">
