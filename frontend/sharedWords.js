@@ -30,6 +30,17 @@ const FIELDS = `const fieldWords = () => ({
 });
 `
 
+// The month and the days of a calendar, from the browser, in the language `src2/helpers/timeAgo.ts` reads too.
+const CALENDAR = `
+const readerLanguage = String(window.user_lang || window.frappe?.boot?.lang || 'en').replace('_', '-')
+const monthName = new Intl.DateTimeFormat(readerLanguage, { month: 'short' })
+const dayName = new Intl.DateTimeFormat(readerLanguage, { weekday: 'long' })
+const months = Array.from({ length: 12 }, (_, month) => monthName.format(new Date(2026, month, 1)))
+`
+
+/** @param {string} word a word a component of frappe-ui shows when it is given none */
+const unlessGiven = (word) => [`: ${word},`, `: () => globalThis.__(${word}),`]
+
 /**
  * The end of a file's path -> what is replaced in it, every time it is there.
  * @type {Record<string, string[][]>}
@@ -57,6 +68,13 @@ export const SHARED_WORDS = {
 		],
 	],
 	'/components/Filter/MultiSelectInput.vue': [["'Select options'", "__('Select options')"]],
+	'/components/Filter/MultiLinkInput.vue': [
+		[
+			"`Search ${(field.options ?? '').toLowerCase()}`",
+			"__('Search {0}', [__(field.options ?? '').toLowerCase()])",
+		],
+		['emptyText="No results found"', `:emptyText="__('No results found')"`],
+	],
 	'/components/Filter/operators.ts': [
 		['const STRING_TYPES =', `${OPERATORS}const STRING_TYPES =`],
 		[
@@ -72,10 +90,49 @@ export const SHARED_WORDS = {
 		],
 		// The spans are Frappe's own words, already in its catalogue.
 		['label: titleCase(v)', 'get label() { return globalThis.__(titleCase(v)) }'],
+		['return "Set";', "return globalThis.__('Set', null, 'A filter value');"],
+		['return "Last Week";', "return globalThis.__('Last Week');"],
+		['return "Yes";', "return globalThis.__('Yes');"],
+		['return "Select a Value";', "return globalThis.__('Select a Value');"],
+		['return "Select an Option";', "return globalThis.__('Select an Option');"],
+	],
+	// The controls of frappe-ui a value is chosen with: the same words wherever Insights uses them.
+	'/components/MultiSelect/MultiSelect.vue': [
+		unlessGiven("'Select option'"),
+		unlessGiven("'No results'"),
+		[
+			'`${selectedOptions.value.length} selected`',
+			"globalThis.__('{0} selected', [selectedOptions.value.length])",
+		],
+		['`${maxCount} selected`', "globalThis.__('{0} selected', [maxCount])"],
+		['                  Clear All\n', "                  {{ __('Clear All') }}\n"],
+		['                  Select All\n', "                  {{ __('Select All') }}\n"],
+	],
+	'/components/Combobox/Combobox.vue': [
+		unlessGiven("'Select option'"),
+		unlessGiven("'No results'"),
+	],
+	'/components/Select/Select.vue': [unlessGiven("'Select option'"), unlessGiven("'No options'")],
+	'/components/DatePicker/DatePicker.vue': [
+		unlessGiven("'Select date'"),
+		['today-label="Today"', `:today-label="__('Today')"`],
+	],
+	'/components/DatePicker/DateRangePicker.vue': [
+		unlessGiven("'Select range'"),
+		['today-label="Today"', `:today-label="__('Today')"`],
+	],
+	'/components/DatePicker/DateTimePicker.vue': [
+		unlessGiven("'Select date & time'"),
+		['today-label="Now"', `:today-label="__('Now')"`],
+		['placeholder="Select time"', `:placeholder="__('Select time')"`],
+	],
+	'/components/DatePicker/CalendarPanel.vue': [
+		["import { months } from './utils'", CALENDAR],
+		['WEEKDAYS[date.day()]', 'dayName.format(date.toDate())'],
 	],
 }
 
-const PACKAGE = /\/(?:frappe|@framework)\/ui\//
+const PACKAGE = /\/(?:frappe-ui|(?:frappe|@framework)\/ui)\//
 
 /**
  * @param {string} code

@@ -60,13 +60,15 @@ describe('the catalogue', () => {
 
 describe("Frappe's shared list filter", () => {
 	const ui = join(__dirname, '../node_modules/@framework/ui/src')
+	const controls = join(__dirname, '../node_modules/frappe-ui/src')
 
 	it.each(Object.entries(SHARED_WORDS))(
 		'still writes every word replaced in %s',
 		(end, rules) => {
 			if (!existsSync(ui)) return
 			const missed: string[] = []
-			translateWords(readFileSync(join(ui, end), 'utf8'), rules, (from) => missed.push(from))
+			const file = [ui, controls].map((root) => join(root, end)).find(existsSync)!
+			translateWords(readFileSync(file, 'utf8'), rules, (from) => missed.push(from))
 			expect(missed).toEqual([])
 		},
 	)
@@ -107,6 +109,17 @@ describe("Frappe's shared list filter", () => {
 		expect(toFilterField({ label: 'Created By' }).label).toBe('Created By/A filter field')
 		expect(toFilterField({ label: 'Status' }).label).toBe('Status/undefined')
 		expect(toFilterField({ fieldname: 'status' }).label).toBe('status/undefined')
+	})
+
+	it('names the months and the days of a calendar in the language of the reader', () => {
+		const [[, words], [, day]] = SHARED_WORDS['/components/DatePicker/CalendarPanel.vue']
+		const read = (language: string) => {
+			vi.stubGlobal('window', { user_lang: language })
+			const date = { toDate: () => new Date(2026, 11, 26) }
+			return new Function('date', `${words}; return [months[11], ${day}]`)(date)
+		}
+		expect(read('fr')).toEqual(['déc.', 'samedi'])
+		expect(read('en')).toEqual(['Dec', 'Saturday'])
 	})
 
 	it('leaves the other files as they are', () => {
