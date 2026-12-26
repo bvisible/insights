@@ -9,6 +9,19 @@ from insights.hooks import insights_path
 no_cache = 1
 
 
+# //// Neoffice — added function: the light or the dark the page opens in. Upstream opens it light for everybody;
+# //// `helpers/page_theme.ts` reads this one, for the pages the cockpit is not on (a workbook, a shared dashboard).
+def page_theme() -> str:
+    """The reader's desk theme, « system » for Automatic. Light for a visitor, who has none.
+
+    The server draws the picture of a dashboard as a visitor too: a thumbnail stays light whoever saved it.
+    """
+    if frappe.session.user == "Guest":
+        return "light"
+    desk_theme = frappe.db.get_value("User", frappe.session.user, "desk_theme")
+    return {"Dark": "dark", "Automatic": "system"}.get(desk_theme, "light")
+
+
 def get_context(context):
     try:
         from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
@@ -27,4 +40,6 @@ def get_context(context):
         # //// Neoffice — the reader's language. The page is `<html lang="en">` for everybody and upstream writes
         # //// « 2 weeks ago » whatever the language; `helpers/timeAgo.ts` reads it (neoffice-maintenance#1354).
         "user_lang": frappe.local.lang or "en",
+        # //// Neoffice — see the function
+        "page_theme": page_theme(),
     }

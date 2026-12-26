@@ -177,7 +177,8 @@ function addSharedUser() {
 							@click="addSharedUser"
 						></Button>
 					</div>
-					<span class="mb-2 text-sm text-ink-gray-5">People with access</span>
+					<!-- //// Neoffice — upstream has this text in English only (neoffice-maintenance#1354) -->
+					<span class="mb-2 text-sm text-ink-gray-5">{{ __('People with access') }}</span>
 					<div class="flex flex-col gap-1 overflow-y-auto">
 						<ShareUserRow
 							:full-name="owner.full_name"

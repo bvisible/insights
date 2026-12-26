@@ -27,7 +27,7 @@ import { Decoration, EditorView, ViewPlugin } from '@codemirror/view'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Codemirror } from 'vue-codemirror'
 import { dracula, tomorrow } from 'thememirror'
-import { useColorScheme } from 'frappe-ui'
+import { pageIsDark } from '../helpers/page_theme' //// Neoffice — see its use below
 
 const props = defineProps({
 	modelValue: String,
@@ -207,12 +207,13 @@ if (props.completions) {
 
 // Editor theme follows the app theme so the code surface flips with dark mode
 // instead of staying on the light `tomorrow` palette.
-const { colorScheme } = useColorScheme()
+//// Neoffice — upstream reads its own switch (`useColorScheme`), which stays on light under a page the reader's desk
+//// theme turned dark.
 const extensions = computed(() => {
 	const exts = [
 		language,
 		closeBrackets(),
-		colorScheme.value === 'dark' ? dracula : tomorrow,
+		pageIsDark.value ? dracula : tomorrow, //// Neoffice — see above
 		validationLinter,
 		autocompletion(autocompletionOptions),
 	]

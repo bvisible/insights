@@ -8086,3 +8086,7 @@ msgstr ""
 msgctxt "A filter field"
 msgid "Last Updated On"
 msgstr ""
+
+#: frontend/src2/dashboard/DashboardShareDialog.vue:181
+msgid "People with access"
+msgstr ""

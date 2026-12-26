@@ -21,7 +21,12 @@
 			// Apply the saved theme before first paint to avoid a flash; useTheme()
 			// in main.ts re-affirms this. Keep the 'theme' key/default in sync.
 			try {
-				var t = localStorage.getItem('theme') || 'light'
+				// //// Neoffice — the reader's desk theme comes in the page (page_theme in www/_insights.py), so a dark
+				// //// reader sees no light flash; followReaderTheme() in main.ts goes on with it. Upstream's saved
+				// //// theme stays for a page the server did not render (yarn dev).
+				var t = '{{ boot.page_theme }}'
+				if (['light', 'dark', 'system'].indexOf(t) < 0)
+					t = localStorage.getItem('theme') || 'light'
 				var resolved =
 					t === 'system'
 						? window.matchMedia('(prefers-color-scheme: dark)').matches
