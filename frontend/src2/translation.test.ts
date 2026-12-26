@@ -95,6 +95,20 @@ describe("Frappe's shared list filter", () => {
 		expect(operator.label).toBe('Like/Filter operator')
 	})
 
+	it('names the fields it adds itself in the language of the reader', () => {
+		const source =
+			'const toFilterField = (f) => ({\n  label: f.label ?? f.fieldname,\n});\nreturn toFilterField;'
+		vi.stubGlobal('__', (word: string, _?: null, context?: string) => `${word}/${context}`)
+		const built = translateWords(
+			source,
+			SHARED_WORDS['/components/Filter/getFilterableFields.ts'],
+		)
+		const toFilterField = new Function(built)()
+		expect(toFilterField({ label: 'Created By' }).label).toBe('Created By/A filter field')
+		expect(toFilterField({ label: 'Status' }).label).toBe('Status/undefined')
+		expect(toFilterField({ fieldname: 'status' }).label).toBe('status/undefined')
+	})
+
 	it('leaves the other files as they are', () => {
 		const plugin = sharedWords()
 		expect(

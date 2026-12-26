@@ -8076,3 +8076,13 @@ msgstr ""
 msgctxt "A filter value"
 msgid "Not Set"
 msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "A filter field"
+msgid "Created By"
+msgstr ""
+
+#: frontend/sharedWords.js
+msgctxt "A filter field"
+msgid "Last Updated On"
+msgstr ""

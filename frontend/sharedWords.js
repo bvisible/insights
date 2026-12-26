@@ -23,6 +23,13 @@ const OPERATORS = `const operatorWords = () => ({
 });
 `
 
+// The fields every doctype can be filtered on; the others say the label of their doctype, in the catalogue already.
+const FIELDS = `const fieldWords = () => ({
+  'Created By': globalThis.__('Created By', null, 'A filter field'),
+  'Last Updated On': globalThis.__('Last Updated On', null, 'A filter field'),
+});
+`
+
 /**
  * The end of a file's path -> what is replaced in it, every time it is there.
  * @type {Record<string, string[][]>}
@@ -34,11 +41,20 @@ export const SHARED_WORDS = {
 		['aria-label="Clear All Filters"', `:aria-label="__('Clear All Filters')"`],
 		['label="Clear All Filters"', `:label="__('Clear All Filters')"`],
 		['"Where" : "And"', `__('Where', null, 'A filter row') : __('And', null, 'A filter row')`],
+		// The search box of the two lists of fields: frappe-ui says « Select option » there by default.
+		[':modelValue="null"', `:modelValue="null" :placeholder="__('Select field')"`],
 		['placeholder="Select field"', `:placeholder="__('Select field')"`],
 		['placeholder="Equals"', `:placeholder="__('Equals', null, 'Filter operator')"`],
 		['aria-label="Remove filter"', `:aria-label="__('Remove filter')"`],
 		['label="Add Filter"', `:label="__('Add Filter')"`],
 		['Empty - Choose a field to filter by', `{{ __('Empty - Choose a field to filter by') }}`],
+	],
+	'/components/Filter/getFilterableFields.ts': [
+		['const toFilterField =', `${FIELDS}const toFilterField =`],
+		[
+			'label: f.label ?? f.fieldname,',
+			"label: fieldWords()[f.label ?? ''] ?? globalThis.__(f.label ?? f.fieldname),",
+		],
 	],
 	'/components/Filter/MultiSelectInput.vue': [["'Select options'", "__('Select options')"]],
 	'/components/Filter/operators.ts': [

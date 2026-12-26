@@ -8439,3 +8439,13 @@ msgstr "Renseigné"
 msgctxt "A filter value"
 msgid "Not Set"
 msgstr "Non renseigné"
+
+#: frontend/sharedWords.js
+msgctxt "A filter field"
+msgid "Created By"
+msgstr "Créé par"
+
+#: frontend/sharedWords.js
+msgctxt "A filter field"
+msgid "Last Updated On"
+msgstr "Modifié le"
