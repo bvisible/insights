@@ -218,20 +218,24 @@ if desk_islands():
 # Scheduled Tasks
 # ---------------
 
+# //// Neoffice — upstream names here the jobs themselves; insights/planned_jobs.py says why ours look first. The weekly one is
+# //// upstream's.
 scheduler_events = {
     "all": [
-        "insights.insights.doctype.insights_alert.insights_alert.send_alerts",
-        "insights.api.data_store.sync_tables",
+        "insights.planned_jobs.send_alerts",
+        "insights.planned_jobs.sync_tables",
     ],
     "daily": [
-        "insights.telemetry_scan.run_site_scan",
+        # //// Neoffice — through planned_jobs.py, as above
+        "insights.planned_jobs.run_site_scan",
     ],
     "weekly": [
         "insights.insights.doctype.insights_data_source_v3.data_warehouse.cleanup_data_store",
     ],
     "hourly": [
-        "insights.api.data_store.update_failed_sync_status",
-        "insights.insights.doctype.insights_table_import_job.insights_table_import_job.run_scheduled_imports",
+        # //// Neoffice — through planned_jobs.py, as above
+        "insights.planned_jobs.update_failed_sync_status",
+        "insights.planned_jobs.run_scheduled_imports",
     ],
 }
 
