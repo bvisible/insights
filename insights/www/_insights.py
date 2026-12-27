@@ -4,6 +4,7 @@
 
 import frappe
 
+from insights.api.translations import get_page_words  # //// Neoffice — added import, see the boot below
 from insights.hooks import insights_path
 
 no_cache = 1
@@ -42,4 +43,6 @@ def get_context(context):
         "user_lang": frappe.local.lang or "en",
         # //// Neoffice — see the function
         "page_theme": page_theme(),
+        # //// Neoffice — see the function: `translation.ts` reads `window.translatedMessages`
+        "translatedMessages": get_page_words(),
     }

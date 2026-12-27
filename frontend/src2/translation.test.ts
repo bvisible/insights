@@ -21,7 +21,7 @@ async function load() {
 	requests.length = 0
 	const module = await import('./translation')
 	module.translationPlugin(createApp({}) as any)
-	return { ...module, arrive: () => requests[0].transform(FRENCH) }
+	return { ...module, arrive: (words = {}) => requests[0].transform({ ...FRENCH, ...words }) }
 }
 
 beforeEach(() => void vi.stubGlobal('window', {}))
@@ -34,6 +34,18 @@ describe('the catalogue', () => {
 		expect(actions.value[0].label).toBe('Refresh')
 		arrive()
 		expect(actions.value[0].label).toBe('Actualiser')
+	})
+
+	it('has the words of Insights before anything is drawn, and still brings the others', async () => {
+		vi.stubGlobal('window', { translatedMessages: { Title: 'Titre' } })
+		const { __, arrive } = await load()
+		const titleField = { label: __('Title') }
+		expect(titleField.label).toBe('Titre')
+		expect(__('Like')).toBe('Like')
+		// the copy the browser kept of an earlier visit, in another language
+		arrive({ Title: 'Titel' })
+		expect(__('Like')).toBe("J'aime")
+		expect(__('Title')).toBe('Titre')
 	})
 
 	it('is read again through a table already built', async () => {
@@ -114,6 +126,15 @@ describe("Frappe's shared list filter", () => {
 		const operator = new Function(built)()
 		expect(operator.value).toBe('like')
 		expect(operator.label).toBe('Like/Filter operator')
+	})
+
+	it('names the operator of a quick filter in the language of the reader', () => {
+		const source = 'return (op) => (op === "equals" ? "Equals" : "Like");'
+		vi.stubGlobal('__', (word: string, _: null, context: string) => `${word}/${context}`)
+		const rules = SHARED_WORDS['/components/QuickFilter/QuickFilterInputs.vue']
+		const operatorLabel = new Function(translateWords(source, rules))()
+		expect(operatorLabel('equals')).toBe('Equals/Filter operator')
+		expect(operatorLabel('like')).toBe('Like/Filter operator')
 	})
 
 	it('names the fields it adds itself in the language of the reader', () => {

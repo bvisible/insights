@@ -132,6 +132,13 @@ export const SHARED_WORDS = {
 		['return "Select a Value";', "return globalThis.__('Select a Value');"],
 		['return "Select an Option";', "return globalThis.__('Select an Option');"],
 	],
+	// The fields on the bar of a list, beside the « Filter » button: what the « ≈ » and « = » buttons say under the mouse.
+	'/components/QuickFilter/QuickFilterInputs.vue': [
+		[
+			'? "Equals" : "Like"',
+			"? globalThis.__('Equals', null, 'Filter operator') : globalThis.__('Like', null, 'Filter operator')",
+		],
+	],
 	// The controls of frappe-ui a value is chosen with: the same words wherever Insights uses them.
 	'/components/MultiSelect/MultiSelect.vue': [
 		unlessGiven("'Select option'"),

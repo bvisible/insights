@@ -75,15 +75,17 @@ export function translatedTable<T>(build: () => T): () => T {
 	}
 }
 
-function fetchTranslations() {
+//// Neoffice — the words the page brought, upstream has none: they are of this very visit, when the first catalogue to
+//// arrive is the copy the browser kept of the last one, maybe in another language or from before an update
+function fetchTranslations(pageWords?: Record<string, string>) {
 	createResource({
 		url: 'insights.api.translations.get_translations',
 		method: 'GET',
 		cache: 'translations',
 		auto: true,
 		transform(data: Record<string, string>) {
-			;(window as any).translatedMessages = data
-			//// Neoffice — see `catalogueArrivals`
+			//// Neoffice — see `pageWords` above, then `catalogueArrivals`
+			;(window as any).translatedMessages = Object.assign(data, pageWords)
 			catalogueArrivals.value++
 		},
 	})
@@ -105,9 +107,10 @@ export function translationPlugin(app: App<Element>) {
 	installTranslate(app)
 	const windowObj = window as any
 	windowObj.__ = translate
-	if (!windowObj.translatedMessages) {
-		fetchTranslations()
-	}
+	//// Neoffice — upstream fetches only when the page brings no word. Ours brings Insights' own (`get_page_words`), so
+	//// that a word read once, while a screen is set up, is not kept in English; the catalogue still brings the others,
+	//// those of the shared components.
+	fetchTranslations(windowObj.translatedMessages)
 }
 
 declare module '@vue/runtime-core' {
