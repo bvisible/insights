@@ -11,7 +11,7 @@ import frappe
 from frappe.model.document import Document
 
 # //// Neoffice — upstream: site_cache, see clear_cache() below.
-from frappe.utils.caching import redis_cache
+from frappe.utils.caching import request_cache
 
 from insights import user_permissions
 from insights.not_permitted import refuse
@@ -248,24 +248,25 @@ def remove_deleted_user(user, method=None):
 
 
 # //// Neoffice — upstream keeps these answers in the memory of each process (site_cache) and clears them in the process
-# //// that saves, so the others answer from before the change. They are kept in redis, which every process reads. They
-# //// are cleared once more when the transaction ends: until the commit another process still reads the old rows, and
-# //// would store them again. (to delete when upstream shares these answers between processes)
+# //// that saves, so the others answer from before the change. Keeping them in redis for every process is wrong too: a
+# //// request in progress during the save reads the old rows to its end, and stores them again after the clearing. So
+# //// they are kept for one request only: 0.2 ms each, 9 ms for the 2500 tables of a site whose team permissions are on.
+# //// (to delete when upstream stops keeping them between requests)
 def clear_cache():
-    drop_cached_answers()
-    frappe.db.after_commit.add(drop_cached_answers)
-    frappe.db.after_rollback.add(drop_cached_answers)
+    drop_kept_answers()
+    frappe.db.after_rollback.add(drop_kept_answers)
 
 
-# //// Neoffice — added: the body of upstream's clear_cache(), which calls it now and when the transaction ends.
-def drop_cached_answers():
-    get_teams.clear_cache()
-    admin_team_members.clear_cache()
-    _get_allowed_resources_for_user.clear_cache()
+# //// Neoffice — added: request_cache has no clear_cache of its own.
+def drop_kept_answers():
+    kept = getattr(frappe.local, "request_cache", None)
+    if kept:
+        for answer in (get_teams, admin_team_members, _get_allowed_resources_for_user):
+            kept.pop(answer.__wrapped__, None)
 
 
 # //// Neoffice — upstream: site_cache, see clear_cache().
-@redis_cache(ttl=60 * 60 * 24)
+@request_cache
 def get_teams(user):
     Team = frappe.qb.DocType("Insights Team")
     TeamMember = frappe.qb.DocType("Insights Team Member")
@@ -281,7 +282,7 @@ def get_teams(user):
 
 
 # //// Neoffice — upstream: site_cache, see clear_cache().
-@redis_cache(ttl=60 * 60 * 24)
+@request_cache
 def admin_team_members():
     return frappe.get_all(
         "Insights Team Member",
@@ -306,7 +307,7 @@ def get_allowed_resources_for_user(resource_type, user=None):
 
 
 # //// Neoffice — upstream: site_cache, see clear_cache().
-@redis_cache(ttl=60 * 60 * 24)
+@request_cache
 def _get_allowed_resources_for_user(resource_type, user):
     permsisions_disabled = not frappe.db.get_single_value("Insights Settings", "enable_permissions")
     if permsisions_disabled or is_admin(user):
@@ -509,7 +510,8 @@ def remove_admin_role(users):
             drop_shares_of_an_account_without_an_insights_role(frappe.get_doc("User", user))
 
 
-# //// Neoffice — added. Once more after the commit, for the reason clear_cache() gives.
+# //// Neoffice — added. Once more after the commit: until then another process still reads the old rows, and would store
+# //// them again.
 def forget_roles(user):
     frappe.clear_cache(user=user)
     frappe.db.after_commit.add(functools.partial(frappe.clear_cache, user=user))

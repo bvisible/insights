@@ -45,8 +45,24 @@ def seen_by_another_process():
     yield
     for key, kept in learnt.items():
         frappe.utils.caching._SITE_CACHE[key].update(kept)
-    # a request starts with an empty copy of redis
+    a_new_request()
+
+
+@contextmanager
+def answered_late_by_another_request():
+    """A request that began before the block reads the old rows to its end, and stores what it read after the commit."""
+    shared = {key: frappe.cache.get(key) for key in frappe.cache.get_keys(insights_team.__name__)}
+    with seen_by_another_process():
+        yield
+        frappe.db.after_commit.run()
+        for key, answer in shared.items():
+            frappe.cache.set(key, answer)
+
+
+def a_new_request():
+    """A request starts with nothing learnt: neither its own answers nor its copy of redis."""
     frappe.local.cache = {}
+    frappe.local.request_cache.clear()
 
 
 class TestAnAdminRoleTakenBack(InsightsIntegrationTestCase):
@@ -56,6 +72,10 @@ class TestAnAdminRoleTakenBack(InsightsIntegrationTestCase):
             create_user(email, roles="Insights Admin")
         self.addCleanup(delete_users, LEAVER, KEEPER, NEWCOMER)
         self.assertLessEqual({LEAVER, KEEPER}, members_of("Admin"))
+
+    def assert_not_an_admin(self, email):
+        self.assertFalse(is_admin(email))
+        self.assertNotIn(email, members_of("Admin"))
 
     def assert_refused(self, email):
         self.assertFalse(is_admin(email))
@@ -154,27 +174,62 @@ class TestAnAdminRoleTakenBack(InsightsIntegrationTestCase):
         self.assertEqual(get_allowed_resources_for_user(DT.DATA_SOURCE, LEAVER), [])
 
     # @feature settings.team-manage
-    def test_an_answer_stored_before_the_commit_does_not_outlive_it(self):
-        """A second process reads the old rows until the save is committed, and stores them again."""
+    def test_an_answer_of_before_the_change_does_not_outlive_it(self):
+        """A request in progress during a save still reads the old rows after it, and must not answer for the next ones."""
         self.source_of_a_team(LEAVER)
         create_user(NEWCOMER, roles="Insights User")
         self.assertEqual(set(get_teams(LEAVER)), {"Admin", TEAM})
         self.assertTrue(is_admin(LEAVER))
-        old = {}
-        for kept in (get_teams, insights_team.admin_team_members):
-            names = frappe.cache.get_keys(f"{kept.__module__}.{kept.__qualname__}")
-            self.assertTrue(names)
-            old.update({name: frappe.cache.get(name) for name in names})
+        self.assertFalse(is_admin(NEWCOMER))
 
-        frappe.delete_doc(DT.TEAM, TEAM, force=True, ignore_permissions=True)
-        create_user(NEWCOMER, roles="Insights Admin")
-        for name, value in old.items():
-            frappe.cache.set(name, value)
-        frappe.db.after_commit.run()
+        with answered_late_by_another_request():
+            frappe.delete_doc(DT.TEAM, TEAM, force=True, ignore_permissions=True)
+            create_user(NEWCOMER, roles="Insights Admin")
 
-        frappe.local.cache = {}
         self.assertEqual(get_teams(LEAVER), ["Admin"])
         self.assertTrue(is_admin(NEWCOMER))
+
+    # @feature settings.team-manage
+    def test_a_role_given_back_puts_the_person_back_in_the_admin_team(self):
+        self.assertTrue(is_admin(LEAVER))
+        with answered_late_by_another_request():
+            swap_admin_role(LEAVER, "Insights User")
+        self.assert_not_an_admin(LEAVER)
+
+        frappe.get_doc("User", LEAVER).add_roles("Insights Admin")
+
+        self.assertIn(LEAVER, members_of("Admin"))
+        a_new_request()
+        self.assertTrue(is_admin(LEAVER))
+
+    # @feature settings.team-manage
+    def test_a_former_admin_keeps_no_list_of_sources_and_tables(self):
+        self.set_team_permissions(1)
+        kinds = (DT.DATA_SOURCE, DT.TABLE)
+        for kind in kinds:
+            self.assertEqual(
+                set(get_allowed_resources_for_user(kind, LEAVER)), set(frappe.get_all(kind, pluck="name"))
+            )
+
+        with answered_late_by_another_request():
+            swap_admin_role(LEAVER, "Insights User")
+
+        for kind in kinds:
+            self.assertEqual(get_allowed_resources_for_user(kind, LEAVER), [])
+
+    # @feature settings.team-manage
+    def test_a_save_undone_leaves_no_answer_behind(self):
+        """Within one request, an answer read from rows that were rolled back goes with them."""
+        create_user(NEWCOMER, roles="Insights User")
+        frappe.db.savepoint("before_the_change")
+        create_user(NEWCOMER, roles="Insights Admin")
+        self.assertTrue(is_admin(NEWCOMER))
+
+        frappe.db.rollback(save_point="before_the_change")
+        frappe.clear_document_cache("User", NEWCOMER)
+        frappe.db.after_rollback.run()
+
+        self.assertNotIn(NEWCOMER, insights_team.admin_team_members())
 
     def save_admin_team(self, members):
         grants = next(team for team in get_teams_page() if team["name"] == "Admin")
