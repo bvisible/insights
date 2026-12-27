@@ -217,6 +217,9 @@ def update_admin_team(user, method=None):
             )
             # //// Neoffice — added, see there.
             forget_roles(user.name)
+        # //// Neoffice — added: the same when the role is given.
+        if is_admin:
+            forget_roles(user.name)
         if is_admin and user.name not in admin_team_members():
             # the cache misses rows written directly, like the delete above
             team = frappe.get_doc("Insights Team", "Admin")
@@ -511,7 +514,7 @@ def remove_admin_role(users):
 
 
 # //// Neoffice — added. Once more after the commit: until then another process still reads the old rows, and would store
-# //// them again.
+# //// them again, so that a role just given stays unseen. (to delete when frappe's User does it for every role)
 def forget_roles(user):
     frappe.clear_cache(user=user)
     frappe.db.after_commit.add(functools.partial(frappe.clear_cache, user=user))

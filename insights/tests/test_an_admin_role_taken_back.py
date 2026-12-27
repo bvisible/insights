@@ -203,6 +203,23 @@ class TestAnAdminRoleTakenBack(InsightsIntegrationTestCase):
         self.assertTrue(is_admin(LEAVER))
 
     # @feature settings.team-manage
+    def test_a_person_who_asks_during_the_save_is_an_admin_after_it(self):
+        """Frappe forgets the roles of a person before the commit. Whoever asks for them in between reads the old rows."""
+        create_user(NEWCOMER, roles="Insights User")
+        for change, expected in (
+            (lambda: frappe.get_doc("User", NEWCOMER).add_roles("Insights Admin"), True),
+            (lambda: swap_admin_role(NEWCOMER), False),
+        ):
+            before = frappe.get_roles(NEWCOMER)
+            change()
+            frappe.cache.hset("roles", NEWCOMER, before)
+            frappe.db.after_commit.run()
+
+            a_new_request()
+            self.assertEqual("Insights Admin" in frappe.get_roles(NEWCOMER), expected)
+            self.assertEqual(is_admin(NEWCOMER), expected)
+
+    # @feature settings.team-manage
     def test_a_former_admin_keeps_no_list_of_sources_and_tables(self):
         self.set_team_permissions(1)
         kinds = (DT.DATA_SOURCE, DT.TABLE)
