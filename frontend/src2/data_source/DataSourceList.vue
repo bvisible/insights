@@ -114,6 +114,9 @@ const listOptions = ref({
 		{
 			label: __('Status'),
 			key: 'status',
+			//// Neoffice — upstream shows the stored value: « Active » whatever the language of the reader, when a phone
+			//// already reads « Inactive » through the catalogue (`phoneMeta` above). To drop once upstream translates it.
+			getLabel: (props: any) => __(props.row.status),
 			prefix: (props: any) => {
 				const color =
 					props.row.status == 'Inactive' ? 'text-ink-gray-4' : 'text-ink-green-5'
