@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp } from 'vue'
-import sharedWords, { SHARED_WORDS, translateWords } from '../sharedWords.js'
+import sharedWords, { PHONE_CONDITION, SHARED_WORDS, translateWords } from '../sharedWords.js'
 
 const requests: { transform: (data: Record<string, string>) => void }[] = []
 vi.mock('frappe-ui', () => ({ createResource: (options: any) => requests.push(options) }))
@@ -85,6 +85,25 @@ describe("Frappe's shared list filter", () => {
 		expect(
 			template.match(/(?<![:\w-])(?:label|aria-label|tooltip|placeholder)="[^"]+"/g),
 		).toBeNull()
+	})
+
+	it('holds a condition on a phone, and keeps the columns of Frappe on a computer', () => {
+		if (!existsSync(ui)) return
+		const file = readFileSync(join(ui, 'components/Filter/Filter.vue'), 'utf8')
+		const built = translateWords(file, SHARED_WORDS['/components/Filter/Filter.vue'])
+		const everywhere = /(?<=[\s"])(?:min-)?w-\[\d+px\]|(?<=[\s"])grid-cols-\[/g
+		expect(file.match(everywhere)).toHaveLength(3)
+		expect(built.match(everywhere)).toBeNull()
+
+		const onAComputer = (tag: string) =>
+			(tag.match(/class="([^"]*)"/)?.[1] ?? '')
+				.split(' ')
+				.filter((name) => !name.startsWith('max-sm:'))
+				.map((name) => name.replace(/^sm:/, ''))
+				.sort()
+		const restyled = PHONE_CONDITION.filter(([from]) => from.includes('class="'))
+		expect(restyled).toHaveLength(6)
+		for (const [from, to] of restyled) expect(onAComputer(to)).toEqual(onAComputer(from))
 	})
 
 	it('keeps the value of an operator and says its label in the language of the reader', () => {

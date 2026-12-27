@@ -6,6 +6,8 @@ export default {
 	content: [
 		'./index.html',
 		'./src2/**/*.{vue,js,ts,jsx,tsx}',
+		//// Neoffice — it writes classes into Frappe's list filter while the app is built (PHONE_CONDITION)
+		'./sharedWords.js',
 		// frappe-ui says which of its own files emit classes. A hand-kept list
 		// here rots every time a family moves, and it rots silently: a class that
 		// is never scanned is not an error, it is a component that quietly draws

@@ -3,6 +3,7 @@
 // button of the lists of workbooks and dashboards, and the window it opens, were English for every reader
 // (neoffice-maintenance#1354). They go through `__` while the app is built. The file itself stays Frappe's: Commera
 // reads the same one and replaces the same words when it is built. To remove once upstream translates them.
+// The same way, a condition of that window holds on a phone: see PHONE_CONDITION.
 
 // Read when a label is shown: this module is evaluated before the catalogue arrives. Written out in full for the
 // extractor of the words to translate.
@@ -41,6 +42,40 @@ const months = Array.from({ length: 12 }, (_, month) => monthName.format(new Dat
 /** @param {string} word a word a component of frappe-ui shows when it is given none */
 const unlessGiven = (word) => [`: ${word},`, `: () => globalThis.__(${word}),`]
 
+// Frappe draws a condition on one line of fixed columns (140 px for the field, 180 px for the value): on a phone the
+// window went from 10 to 535 px, with the value and the cross out of the screen. Below `sm`, a condition takes two
+// lines, the field and its cross, then the operator and the value. From `sm` up its box is `contents`: the columns are
+// Frappe's, as they were. To remove once upstream's window holds on a phone.
+export const PHONE_CONDITION = [
+	[
+		'class="min-w-72 p-2 sm:min-w-[400px]"',
+		'class="min-w-72 p-2 max-sm:w-[calc(100vw-20px)] max-sm:max-w-[25rem] sm:min-w-[400px]"',
+	],
+	[
+		'class="mb-3 grid grid-cols-[auto_auto_auto_auto_auto] items-center gap-x-2 gap-y-3"',
+		'class="mb-3 grid gap-x-2 max-sm:grid-cols-1 max-sm:gap-y-4 sm:grid-cols-[auto_auto_auto_auto_auto] sm:items-center sm:gap-y-3"',
+	],
+	[
+		'<template v-for="(f, i) in model" :key="i">',
+		'<div v-for="(f, i) in model" :key="i" class="flex min-w-0 flex-wrap items-center gap-2 sm:contents">',
+	],
+	[
+		'@click="removeFilter(i)"\n\t\t\t\t\t\t/>\n\t\t\t\t\t</template>',
+		'@click="removeFilter(i)"\n\t\t\t\t\t\t/>\n\t\t\t\t\t</div>',
+	],
+	[
+		'class="w-13 pl-2 text-end text-base text-ink-gray-5"',
+		'class="text-base text-ink-gray-5 max-sm:order-first max-sm:min-w-6 sm:w-13 sm:pl-2 sm:text-end"',
+	],
+	// The field takes what the word before it and the cross leave, so what follows goes to the second line.
+	[
+		'<div class="min-w-[140px]">',
+		'<div class="max-sm:order-first max-sm:min-w-0 max-sm:grow max-sm:basis-[calc(100%-5rem)] sm:min-w-[140px]">',
+	],
+	['<div class="w-[180px]">', '<div class="max-sm:min-w-28 max-sm:flex-1 sm:w-[180px]">'],
+	['class="flex"', 'class="flex max-sm:order-first"'],
+]
+
 /**
  * The end of a file's path -> what is replaced in it, every time it is there.
  * @type {Record<string, string[][]>}
@@ -59,6 +94,7 @@ export const SHARED_WORDS = {
 		['aria-label="Remove filter"', `:aria-label="__('Remove filter')"`],
 		['label="Add Filter"', `:label="__('Add Filter')"`],
 		['Empty - Choose a field to filter by', `{{ __('Empty - Choose a field to filter by') }}`],
+		...PHONE_CONDITION,
 	],
 	'/components/Filter/getFilterableFields.ts': [
 		['const toFilterField =', `${FIELDS}const toFilterField =`],
