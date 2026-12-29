@@ -12,19 +12,20 @@
 
 ## Branches and remotes
 
-- **Production branch:** `version-15` on `origin` (bvisible/insights). The fleet pulls it.
+- **Production branch:** `version-16` on `origin` (bvisible/insights). The fleet pulls it.
 - **Upstream (read only):** `upstream` → https://github.com/frappe/insights.git,
   branch **`version-3`** (the release line; `version-3-hotfix` feeds it).
 - Always push to `origin`, never to `upstream`.
 - Sync: merge `upstream/version-3` entirely, never by cherry-picking (skill `upstream-merge`
-  of neoffice-devops: `git merge-tree --write-tree`, then a two-parent commit on `version-15`),
-  then test on osiris. No side branch (the fleet has a single branch).
+  of neoffice-devops: `git merge-tree --write-tree`, then a two-parent commit on `version-16`),
+  then test on Horus. No side branch (the fleet has a single branch).
 - `NEOFFICE_FORK_MARKERS.md` lists every `////` marker and what to do with it at the next
   merge. Every change to upstream code carries a `//// Neoffice — <why>` marker.
 
 ### Why version-3 and not develop (decided 2026-09-24)
 
-Our fleet runs Frappe **v15** (fork `bvisible/frappe`, branch `version-15`). Upstream's
+Our fleet ran Frappe v15 when this was decided; since 2026-12-29 the work is on Frappe **16**
+(fork `bvisible/frappe`, branch `version-16`), which `version-3` supports too. Upstream's
 `develop` now targets Frappe **develop**: its CI tests it there, and its frontend links
 `@framework/ui` to `../../frappe/ui` and imports pieces that exist only in Frappe develop
 (`telemetry`, `components/TrialBanner`). It cannot be built against our frappe. `version-3`
@@ -39,7 +40,7 @@ have 2–4 GB of RAM and the vite build is OOM-killed. The SPA build only runs o
 Actions (`bench build --app insights` still bundles `insights/public/js/*.bundle.js`, the
 desk-side nudge, which is small).
 
-1. Change a source file under `frontend/`, commit, `git push origin version-15`. Do not build.
+1. Change a source file under `frontend/`, commit, `git push origin version-16`. Do not build.
 2. `.github/workflows/build-frontend.yml` sees the push, runs `yarn build` on ubuntu-latest
    (Node 20) and commits the artifacts back as `[skip-build] frontend artifacts for <SHA>`
    (author `github-actions[bot]`).
@@ -53,7 +54,7 @@ desk-side nudge, which is small).
 - SPA HTML entry (committed): `insights/www/_insights.html` (the build copies it there; before
   v3.50 it was `insights.html` and `insights_v2.html`, which `.gitignore` now ignores).
 - Root build script: `cd frontend && yarn build` → `vite build` + `copy-html-entry`.
-- The build needs Node 20.19 or later and a checkout of our frappe `version-15` beside this
+- The build needs Node 20.19 or later and a checkout of our frappe `version-16` beside this
   repository (`../frappe`): `frontend/package.json` links `@framework/ui` to `../../frappe/ui`.
   `.github/workflows/build-frontend.yml` does both.
 
