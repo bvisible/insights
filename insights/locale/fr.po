@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  frappe\n"
 "Report-Msgid-Bugs-To: hello@frappe.io\n"
-"POT-Creation-Date: 2026-12-25 12:54+0000\n"
+"POT-Creation-Date: 2026-12-29 10:01+0000\n"
 "PO-Revision-Date: 2026-11-30 14:41+0000\n"
 "Last-Translator: hello@frappe.io\n"
 "Language: fr_FR\n"
@@ -18,6 +18,11 @@ msgstr ""
 #, python-brace-format
 msgid "\"{0}\" names two different measures. Rename one."
 msgstr "« {0} » désigne deux mesures différentes. Renommez l’une d’elles."
+
+#: frontend/src2/workbook/newWorkbookWords.test.ts:8
+#, python-brace-format
+msgid "${words}"
+msgstr ""
 
 #: frontend/src2/charts/components/NumberValueContext.vue:88
 #: frontend/src2/charts/components/NumberValueContext.vue:101
@@ -145,7 +150,7 @@ msgid "A sort names a column of this chart and a direction"
 msgstr "Un tri désigne une colonne de ce graphique et un sens"
 
 #: frontend/src2/charts/components/TooltipConfig.vue:47
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 #, python-brace-format
 msgid "A split plots one series per split value, so these {0} measures stay out of the tooltip until the split is cleared."
 msgstr "Une répartition trace une série par valeur de répartition ; ces {0} mesures restent donc hors de l’info-bulle tant que la répartition n’est pas retirée."
@@ -261,7 +266,7 @@ msgstr "Actif"
 #: frontend/src2/dashboard/DashboardChartSelectorDialog.vue:66
 #: frontend/src2/query/components/SummarySelectorDialog.vue:122
 #: frontend/src2/query/components/SummarySelectorDialog.vue:142
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Add"
 msgstr "Ajouter"
 
@@ -272,6 +277,7 @@ msgstr "Ajouter"
 msgid "Add Data Source"
 msgstr "Ajouter une source de données"
 
+#: frontend/sharedWords.js:95
 #: frontend/src2/query/components/FiltersSelector.vue:137
 msgid "Add Filter"
 msgstr "Ajouter un filtre"
@@ -305,7 +311,7 @@ msgstr "Ajouter une nouvelle colonne basée sur les colonnes existantes"
 #: frontend/src2/charts/components/TableChartConfigForm.vue:266
 #: frontend/src2/query/components/ColumnsSelectorDialog.vue:83
 #: frontend/src2/query/components/ColumnsSelectorDialog.vue:91
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Add column"
 msgstr "Ajouter une colonne"
 
@@ -314,7 +320,7 @@ msgid "Add filter"
 msgstr "Ajouter un filtre"
 
 #: frontend/src2/charts/components/TooltipConfig.vue:74
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Add measure"
 msgstr "Ajouter une mesure"
 
@@ -323,7 +329,7 @@ msgid "Add message query"
 msgstr "Ajouter une requête de message"
 
 #: frontend/src2/charts/components/NumberChartConfigForm.vue:183
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Add reading"
 msgstr "Ajouter une lecture"
 
@@ -332,7 +338,7 @@ msgid "Add reference line"
 msgstr "Ajouter une ligne de référence"
 
 #: frontend/src2/charts/components/YAxisConfig.vue:105
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Add series"
 msgstr "Ajouter une série"
 
@@ -363,7 +369,7 @@ msgid "Administrator"
 msgstr "Administrateur"
 
 #: frontend/src2/query/components/SummarySelectorDialog.vue:127
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Aggregate"
 msgstr "Agrégation"
 
@@ -396,7 +402,7 @@ msgid "Alert sent"
 msgstr "Alerte envoyée"
 
 #: frontend/src2/query/components/QueryActions.vue:67
-#: frontend/src2/query/components/QueryAlertsDialog.vue:94
+#: frontend/src2/query/components/QueryAlertsDialog.vue:95
 #: frontend/src2/upgrade/upgrade_steps.ts:191
 msgid "Alerts"
 msgstr "Alertes"
@@ -404,7 +410,7 @@ msgstr "Alertes"
 #: frontend/src2/charts/components/ReferenceLinesConfig.vue:139
 #: frontend/src2/charts/components/SankeyChartConfigForm.vue:54
 #: frontend/src2/charts/components/YAxisConfig.vue:77
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Align"
 msgstr "Aligner"
 
@@ -459,6 +465,10 @@ msgstr "Une alerte e-mail a besoin d'au moins un destinataire"
 #: frontend/src2/query/query.ts:755
 msgid "An error occurred while saving variables."
 msgstr "Une erreur s'est produite lors de l'enregistrement des variables."
+
+#: frontend/sharedWords.js:89
+msgid "And"
+msgstr ""
 
 #: frontend/src2/components/filter_picker/FilterPicker.vue:71
 msgid "Any"
@@ -529,7 +539,7 @@ msgstr "Êtes-vous sûr de vouloir supprimer ce tableau de bord ?"
 msgid "Are you sure you want to delete this query?"
 msgstr "Êtes-vous sûr de vouloir supprimer cette requête ?"
 
-#: frontend/src2/teams/teams.ts:70
+#: frontend/src2/teams/teams.ts:71
 msgid "Are you sure you want to delete this team?"
 msgstr "Êtes-vous sûr de vouloir supprimer cette équipe ?"
 
@@ -549,7 +559,7 @@ msgstr "Êtes-vous sûr de vouloir importer ce graphique ?"
 msgid "Are you sure you want to import this query?"
 msgstr "Êtes-vous sûr de vouloir importer cette requête ?"
 
-#: frontend/src2/workbook/workbooks.ts:42
+#: frontend/src2/workbook/workbooks.ts:43
 msgid "Are you sure you want to import this workbook?"
 msgstr "Êtes-vous sûr de vouloir importer ce classeur ?"
 
@@ -563,7 +573,7 @@ msgstr "Êtes-vous sûr de vouloir vous connecter à votre tableau de bord Frapp
 
 #: frontend/src2/charts/components/LineChartConfigForm.vue:57
 #: frontend/src2/charts/components/LineChartConfigForm.vue:68
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Area"
 msgstr "Aire"
 
@@ -639,7 +649,7 @@ msgid "Axis"
 msgstr "Axe"
 
 #: frontend/src2/charts/components/YAxisConfig.vue:113
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Axis label"
 msgstr "Libellé de l’axe"
 
@@ -658,7 +668,7 @@ msgid "Back to the desk"
 msgstr "Retour au bureau"
 
 #: frontend/src2/charts/components/YAxisConfig.vue:73
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Bar"
 msgstr "Barres"
 
@@ -699,6 +709,11 @@ msgstr "Script avant import"
 #: frontend/src2/query/components/FormatRule.vue:251
 msgid "Below average"
 msgstr "En dessous de la moyenne"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Between"
+msgstr "Entre"
 
 #. Option for the 'Database Type' (Select) field in DocType 'Insights Data
 #. Source v3'
@@ -911,7 +926,7 @@ msgid "Chart {0} is not configured: {1}. Open it in Insights to configure it."
 msgstr "Le graphique {0} n’est pas configuré : {1}. Ouvrez-le dans Insights pour le configurer."
 
 #: frontend/src2/upgrade/upgrade_steps.ts:56
-#: frontend/src2/workbook/WorkbookSidebar.vue:60
+#: frontend/src2/workbook/WorkbookSidebar.vue:61
 msgid "Charts"
 msgstr "Graphiques"
 
@@ -963,15 +978,24 @@ msgstr "Référence de requête circulaire détectée dans {0}"
 msgid "Circular query reference detected while building \"{0}\""
 msgstr "Référence circulaire détectée lors de la construction de « {0} »"
 
-#: frontend/src2/components/result_pane/ResultPane.vue:215
+#: frontend/src2/components/result_pane/ResultPane.vue:216
 #: frontend/src2/dashboard/DashboardFilter.vue:149
 #: frontend/src2/dashboard/DashboardFilterEditor.vue:285
 #: frontend/src2/query/components/FiltersSelector.vue:143
 #: frontend/src2/query/components/SummarySelectorDialog.vue:150
-#: insights/public/frontend/assets/DashboardText-ByLbBtIs.js:2
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/DashboardText-CCVe2Ay8.js:2
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Clear"
 msgstr "Nettoyer"
+
+#: frontend/sharedWords.js:151
+#: insights/public/frontend/assets/MultiSelect-BucC22JE.js:2
+msgid "Clear All"
+msgstr ""
+
+#: frontend/sharedWords.js:86
+msgid "Clear All Filters"
+msgstr "Effacer tous les filtres"
 
 #: insights/insights/doctype/insights_table_v3/insights_table_v3.js:19
 msgid "Clear Warehouse Data"
@@ -988,6 +1012,10 @@ msgstr "Cliquez sur un graphique pour voir ses lignes"
 #: frontend/src2/upgrade/upgrade_steps.ts:70
 msgid "Click any bar to see the rows behind it,"
 msgstr "Cliquez sur une barre pour voir les lignes qui la composent,"
+
+#: frontend/src2/workbook/Workbook.vue:165
+msgid "Click on the + button to add a new query"
+msgstr "Cliquez sur le bouton + pour ajouter une nouvelle requête"
 
 #. Option for the 'Database Type' (Select) field in DocType 'Insights Data
 #. Source v3'
@@ -1037,19 +1065,19 @@ msgstr "Réduire"
 #: frontend/src2/charts/components/YAxisConfig.vue:87
 #: frontend/src2/query/components/FormatRule.vue:656
 #: frontend/src2/query/components/FormatRule.vue:657
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Color"
 msgstr "Couleur"
 
 #: frontend/src2/charts/components/BubbleChartConfigForm.vue:57
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Color by"
 msgstr "Couleur par"
 
 #: frontend/src2/charts/components/HeatmapChartConfigForm.vue:45
 #: frontend/src2/charts/components/TableChartConfigForm.vue:273
 #: frontend/src2/query/components/FormattingSelector.vue:74
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Color scale"
 msgstr "Échelle de couleurs"
 
@@ -1061,7 +1089,7 @@ msgstr "Échelle de couleurs"
 #: frontend/src2/query/components/FormatRule.vue:531
 #: frontend/src2/query/components/JoinSelectorDialog.vue:285
 #: frontend/src2/query/components/JoinSelectorDialog.vue:300
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Column"
 msgstr "Colonne"
 
@@ -1071,7 +1099,7 @@ msgid "Column names and types read from the source on the last sync"
 msgstr "Noms et types des colonnes lus depuis la source lors de la dernière synchronisation"
 
 #: frontend/src2/charts/components/TableChartConfigForm.vue:269
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Column totals"
 msgstr "Totaux des colonnes"
 
@@ -1084,7 +1112,7 @@ msgstr "La colonne {0} n’existe pas dans la table"
 #: frontend/src2/charts/components/TableChartConfigForm.vue:215
 #: frontend/src2/query/components/JoinSelectorDialog.vue:373
 #: insights/insights/doctype/insights_table_v3/insights_table_v3.json:90
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Columns"
 msgstr "Colonnes"
 
@@ -1245,7 +1273,7 @@ msgid "Could not load the map"
 msgstr "Impossible de charger la carte"
 
 #: frontend/src2/query/components/SchemaExplorer.vue:117
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Could not load the tables"
 msgstr "Impossible de charger les tables"
 
@@ -1297,18 +1325,35 @@ msgstr "Créer une mesure"
 msgid "Create Team"
 msgstr "Créer une équipe"
 
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:56
+msgid "Create queries with a python script"
+msgstr "Créez des requêtes avec un script Python"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:28
+msgid "Create queries with a visual interface"
+msgstr "Créez des requêtes avec une interface visuelle"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:42
+msgid "Create queries with raw SQL"
+msgstr "Créez des requêtes en SQL brut"
+
 #: frontend/src2/settings/PermissionsSettings.vue:115
 msgid "Create teams to group users and manage permissions."
 msgstr "Créer des équipes pour regrouper les utilisateurs et gérer les permissions."
 
 #: frontend/src2/components/access.ts:18
-#: frontend/src2/data_source/DataSourceList.vue:136
+#: frontend/src2/data_source/DataSourceList.vue:139
 msgid "Created"
 msgstr "Créé"
 
-#: frontend/src2/query/components/QueryAlertsDialog.vue:53
+#: frontend/src2/query/components/QueryAlertsDialog.vue:54
 msgid "Created By"
 msgstr "Établi par"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "A filter field"
+msgid "Created By"
+msgstr "Créé par"
 
 #: frontend/src2/teams/TeamList.vue:49
 msgid "Creation"
@@ -1347,7 +1392,7 @@ msgstr "Colonne de curseur"
 
 #: frontend/src2/charts/components/LineChartConfigForm.vue:56
 #: frontend/src2/charts/components/LineChartConfigForm.vue:67
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Curved lines"
 msgstr "Courbes lissées"
 
@@ -1423,7 +1468,7 @@ msgstr "Tableau de bord introuvable"
 #: frontend/src2/dashboard/Dashboard.vue:12
 #: frontend/src2/dashboard/DashboardList.vue:207
 #: frontend/src2/dashboard/DashboardList.vue:213
-#: frontend/src2/workbook/WorkbookSidebar.vue:78
+#: frontend/src2/workbook/WorkbookSidebar.vue:80
 msgid "Dashboards"
 msgstr "Tableaux de bord"
 
@@ -1472,13 +1517,13 @@ msgstr "Source de données"
 
 #: frontend/src2/components/NeoCockpitInsightsSidebar.vue:54
 #: frontend/src2/components/nav_links.ts:30
-#: frontend/src2/data_source/DataSourceList.vue:165
+#: frontend/src2/data_source/DataSourceList.vue:168
 #: frontend/src2/data_source/DataSourceTable.vue:62
 #: frontend/src2/data_source/DataSourceTableList.vue:66
 msgid "Data Sources"
 msgstr "Sources de données"
 
-#: frontend/src2/data_source/DataSourceList.vue:160
+#: frontend/src2/data_source/DataSourceList.vue:163
 msgid "Data Sources | Insights"
 msgstr "Sources de données | Insights"
 
@@ -1489,7 +1534,7 @@ msgstr "Sources de données | Insights"
 #: frontend/src2/settings/DataStoreSettings.vue:14
 #: frontend/src2/settings/Settings.vue:46
 #: insights/insights/doctype/insights_query_execution_log/insights_query_execution_log.json:63
-#: insights/public/frontend/assets/DataStoreSettings-D6qYw1H1.js:1
+#: insights/public/frontend/assets/DataStoreSettings-BQnZAdvf.js:1
 msgid "Data Store"
 msgstr "Entrepôt de données"
 
@@ -1500,13 +1545,13 @@ msgstr "Barres de données"
 #: frontend/src2/charts/components/BubbleChartConfigForm.vue:91
 #: frontend/src2/charts/components/YAxisConfig.vue:94
 #: frontend/src2/charts/components/YAxisConfig.vue:112
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Data labels"
 msgstr "Étiquettes de données"
 
 #: frontend/src2/charts/components/LineChartConfigForm.vue:64
 #: frontend/src2/charts/components/LineChartConfigForm.vue:69
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Data points"
 msgstr "Points de données"
 
@@ -1540,7 +1585,7 @@ msgstr "Type de base de données"
 #: frontend/src2/helpers/constants.ts:26
 #: frontend/src2/query/components/FormatRule.vue:288
 #: frontend/src2/query/components/FormatRule.vue:614
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Date"
 msgstr "Date"
 
@@ -1599,7 +1644,7 @@ msgstr "Supprimer le dossier"
 msgid "Delete Query"
 msgstr "Supprimer la requête"
 
-#: frontend/src2/teams/teams.ts:69
+#: frontend/src2/teams/teams.ts:70
 msgid "Delete Team"
 msgstr "Supprimer l'équipe"
 
@@ -1661,9 +1706,9 @@ msgid "Disable User Lookup"
 msgstr "Désactiver la recherche d'utilisateurs"
 
 #. Label of a Check field in DocType 'Insights Alert'
-#: frontend/src2/query/components/QueryAlertsDialog.vue:45
-#: frontend/src2/settings/UsersSettings.vue:48
-#: frontend/src2/users/UserList.vue:47
+#: frontend/src2/query/components/QueryAlertsDialog.vue:46
+#: frontend/src2/settings/UsersSettings.vue:49
+#: frontend/src2/users/UserList.vue:48
 #: frontend/src2/workbook/OrganizationAccessRow.vue:38
 #: frontend/src2/workbook/WorkbookShareDialog.vue:118
 #: insights/insights/doctype/insights_alert/insights_alert.json:81
@@ -1705,7 +1750,7 @@ msgstr "Documentation"
 #: frontend/src2/upgrade/upgrade_steps.ts:268
 #: frontend/src2/workbook/WorkbookExportToAppDialog.vue:75
 #: insights/insights/doctype/insights_upgrade_item/insights_upgrade_item.json:35
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Done"
 msgstr "Terminé"
 
@@ -1814,8 +1859,8 @@ msgstr "La modification se fait sur un écran plus large"
 #. Option for the 'Channel' (Select) field in DocType 'Insights Alert'
 #. Label of a Data field in DocType 'Insights User Invitation'
 #: frontend/src2/query/components/AlertSetupDialog.vue:274
-#: frontend/src2/settings/UsersSettings.vue:65
-#: frontend/src2/users/UserList.vue:64
+#: frontend/src2/settings/UsersSettings.vue:66
+#: frontend/src2/users/UserList.vue:65
 #: insights/insights/doctype/insights_alert/insights_alert.json:57
 #: insights/insights/doctype/insights_user_invitation/insights_user_invitation.json:21
 msgid "Email"
@@ -1830,6 +1875,10 @@ msgstr "Email envoyé le"
 msgid "Empty"
 msgstr "Vide"
 
+#: frontend/sharedWords.js:96
+msgid "Empty - Choose a field to filter by"
+msgstr "Vide - Choisissez un champ à filtrer"
+
 #: frontend/src2/query/components/FiltersSelector.vue:134
 msgid "Empty - Click 'Add Filter' to add a filter"
 msgstr "Vide - Cliquez sur « Ajouter un filtre » pour ajouter un filtre"
@@ -1840,7 +1889,7 @@ msgstr "Texte vide : cliquez sur modifier pour ajouter du contenu"
 
 #: frontend/src2/settings/DataStoreSettings.vue:18
 #: frontend/src2/settings/PermissionsSettings.vue:89
-#: insights/public/frontend/assets/DataStoreSettings-D6qYw1H1.js:1
+#: insights/public/frontend/assets/DataStoreSettings-BQnZAdvf.js:1
 msgid "Enable"
 msgstr "Activer"
 
@@ -1864,7 +1913,7 @@ msgid "Enable Stored Procedure Execution"
 msgstr "Activer l'exécution de procédures stockées"
 
 #: frontend/src2/settings/DataStoreSettings.vue:19
-#: insights/public/frontend/assets/DataStoreSettings-D6qYw1H1.js:1
+#: insights/public/frontend/assets/DataStoreSettings-BQnZAdvf.js:1
 msgid "Enable the data store to store database tables into a duckdb database for faster & cross-database queries."
 msgstr "Activer l'entrepôt de données pour stocker les tables dans une base DuckDB pour des requêtes plus rapides et inter-bases."
 
@@ -1874,9 +1923,9 @@ msgid "Enable {0} so guests see it again."
 msgstr "Activez {0} pour que les invités le voient à nouveau."
 
 #. Label of a Check field in DocType 'Insights Table Import Job'
-#: frontend/src2/query/components/QueryAlertsDialog.vue:45
-#: frontend/src2/settings/UsersSettings.vue:48
-#: frontend/src2/users/UserList.vue:47
+#: frontend/src2/query/components/QueryAlertsDialog.vue:46
+#: frontend/src2/settings/UsersSettings.vue:49
+#: frontend/src2/users/UserList.vue:48
 #: insights/insights/doctype/insights_table_import_job/insights_table_import_job.json:31
 msgid "Enabled"
 msgstr "Activé"
@@ -1939,6 +1988,16 @@ msgstr "Saisissez votre texte ici..."
 #, python-brace-format
 msgid "Enter {0} in the script again."
 msgstr "Saisissez de nouveau {0} dans le script."
+
+#: frontend/sharedWords.js:93
+msgid "Equals"
+msgstr ""
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:7
+msgctxt "Filter operator"
+msgid "Equals"
+msgstr "Égal à"
 
 #. Label of a Section Break field in DocType 'Insights Query Execution Log'
 #. Label of a Long Text field in DocType 'Insights Query Execution Log'
@@ -2167,6 +2226,7 @@ msgstr "Nom du fichier"
 msgid "Fill in the value of the variable {0} on this query to run it."
 msgstr "Renseignez la valeur de la variable {0} de cette requête pour l’exécuter."
 
+#: frontend/sharedWords.js:85
 #: frontend/src2/components/filter_picker/FilterPicker.vue:99
 #: frontend/src2/dashboard/DashboardEditActions.vue:62
 #: frontend/src2/dashboard/TableCardActions.vue:55
@@ -2285,7 +2345,7 @@ msgid "Format Type"
 msgstr "Type de format"
 
 #: frontend/src2/charts/components/TableChartConfigForm.vue:278
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Formatting Rules"
 msgstr "Règles de mise en forme"
 
@@ -2377,7 +2437,7 @@ msgid "Grain"
 msgstr "Granularité"
 
 #: frontend/src2/charts/components/DimensionPicker.vue:151
-#: insights/public/frontend/assets/FiltersSelectorDialog-BeSj0CcW.js:1
+#: insights/public/frontend/assets/FiltersSelectorDialog-CzxerWW5.js:1
 msgid "Granularity"
 msgstr "Granularité"
 
@@ -2390,6 +2450,16 @@ msgstr "La granularité {0} n'est pas supportée pour les colonnes de type Temps
 #, python-brace-format
 msgid "Granularity {0} is not supported for {1} columns. Supported granularities: {2}"
 msgstr "La granularité {0} n'est pas supportée pour les colonnes de type {1}. Granularités supportées : {2}"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Greater than"
+msgstr "Plus grand que"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Greater than or equal to"
+msgstr "Plus grand ou égal à"
 
 #: frontend/src2/query/components/FormatRule.vue:207
 msgid "Green"
@@ -2404,7 +2474,7 @@ msgid "Group & Summarize"
 msgstr "Grouper et résumer"
 
 #: frontend/src2/query/components/SummarySelectorDialog.vue:107
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Group By"
 msgstr "Grouper par"
 
@@ -2528,7 +2598,7 @@ msgstr "Import démarré"
 msgid "Import Table"
 msgstr "Importer une table"
 
-#: frontend/src2/workbook/workbooks.ts:41
+#: frontend/src2/workbook/workbooks.ts:42
 msgid "Import Workbook"
 msgstr "Importer un classeur"
 
@@ -2543,6 +2613,11 @@ msgstr "Importer dans l'entrepôt"
 #: frontend/src2/query/query.ts:796
 msgid "Importing tables to data store"
 msgstr "Import des tables dans l'entrepôt de données"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "In"
+msgstr "Parmi"
 
 #. Option for the 'Status' (Select) field in DocType 'Insights Table Import
 #. Log'
@@ -2587,12 +2662,12 @@ msgstr "Inde"
 #: frontend/src2/charts/components/NumberReading.vue:148
 #: frontend/src2/charts/components/NumberReading.vue:165
 #: insights/insights/doctype/insights_chart_v3/insights_chart_v3.json:41
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Info"
 msgstr ""
 
 #: frontend/src2/charts/components/DonutChartConfigForm.vue:47
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Inline labels"
 msgstr "Étiquettes en ligne"
 
@@ -2820,7 +2895,7 @@ msgstr "Requête SQL invalide"
 msgid "Invalid Sync Schedule"
 msgstr "Planification de synchronisation invalide"
 
-#: insights/insights/doctype/insights_team/insights_team.py:454
+#: insights/insights/doctype/insights_team/insights_team.py:492
 msgid "Invalid Table Restriction"
 msgstr "Restriction de table invalide"
 
@@ -2829,13 +2904,13 @@ msgstr "Restriction de table invalide"
 msgid "Invalid chart type: {0}"
 msgstr "Type de graphique invalide : {0}"
 
-#: frontend/src2/settings/UsersSettings.vue:46
-#: frontend/src2/users/UserList.vue:45
+#: frontend/src2/settings/UsersSettings.vue:47
+#: frontend/src2/users/UserList.vue:46
 msgid "Invitation Expired"
 msgstr "Invitation expirée"
 
-#: frontend/src2/settings/UsersSettings.vue:45
-#: frontend/src2/users/UserList.vue:44 frontend/src2/users/users.ts:61
+#: frontend/src2/settings/UsersSettings.vue:46
+#: frontend/src2/users/UserList.vue:45 frontend/src2/users/users.ts:61
 msgid "Invitation Sent"
 msgstr "Invitation envoyée"
 
@@ -2849,9 +2924,9 @@ msgstr "Invitation envoyée à {0}"
 msgid "Invitations sent to {0} users"
 msgstr "Invitations envoyées à {0} utilisateurs"
 
-#: frontend/src2/settings/UsersSettings.vue:90
-#: frontend/src2/settings/UsersSettings.vue:179
-#: frontend/src2/users/UserList.vue:87 frontend/src2/users/UserList.vue:177
+#: frontend/src2/settings/UsersSettings.vue:91
+#: frontend/src2/settings/UsersSettings.vue:180
+#: frontend/src2/users/UserList.vue:88 frontend/src2/users/UserList.vue:178
 msgid "Invite User"
 msgstr "Inviter un utilisateur"
 
@@ -2859,6 +2934,11 @@ msgstr "Inviter un utilisateur"
 #: insights/insights/doctype/insights_user_invitation/insights_user_invitation.json:35
 msgid "Invited By"
 msgstr "Invité par"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Is"
+msgstr "Est"
 
 #. Label of a Check field in DocType 'Insights Query v3'
 #: insights/insights/doctype/insights_query_v3/insights_query_v3.json:51
@@ -2987,8 +3067,8 @@ msgstr "Hachage de clé"
 #: frontend/src2/charts/components/ReferenceLinesConfig.vue:150
 #: frontend/src2/dashboard/DashboardFilterEditor.vue:218
 #: insights/insights/doctype/insights_table_v3/insights_table_v3.json:56
-#: insights/public/frontend/assets/FiltersSelectorDialog-BeSj0CcW.js:1
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/FiltersSelectorDialog-CzxerWW5.js:1
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Label"
 msgstr "Étiquette"
 
@@ -3028,7 +3108,7 @@ msgstr "Les 6 dernières heures"
 msgid "Last 7 days"
 msgstr "7 derniers jours"
 
-#: frontend/src2/users/UserList.vue:68
+#: frontend/src2/users/UserList.vue:69
 msgid "Last Active"
 msgstr "Dernière activité"
 
@@ -3037,7 +3117,7 @@ msgid "Last Executed On"
 msgstr "Dernière exécution le"
 
 #. Label of a Datetime field in DocType 'Insights Alert'
-#: frontend/src2/query/components/QueryAlertsDialog.vue:58
+#: frontend/src2/query/components/QueryAlertsDialog.vue:59
 #: insights/insights/doctype/insights_alert/insights_alert.json:104
 msgid "Last Execution"
 msgstr "Dernière exécution"
@@ -3108,6 +3188,15 @@ msgstr "Dernière synchronisation"
 msgid "Last Synced On"
 msgstr "Dernière synchronisation le"
 
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "A filter field"
+msgid "Last Updated On"
+msgstr "Modifié le"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:5
+msgid "Last Week"
+msgstr ""
+
 #: frontend/src2/components/filter_picker/filter_picker.ts:410
 msgid "Last month"
 msgstr "Le mois dernier"
@@ -3170,7 +3259,7 @@ msgid "Latest year"
 msgstr "Dernière année"
 
 #: frontend/src2/charts/components/TableChartConfigForm.vue:270
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Leave empty cells blank"
 msgstr "Laisser les cellules vides"
 
@@ -3178,7 +3267,7 @@ msgstr "Laisser les cellules vides"
 #: frontend/src2/charts/components/SankeyChartConfigForm.vue:60
 #: frontend/src2/charts/components/YAxisConfig.vue:82
 #: frontend/src2/helpers/constants.ts:44
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Left"
 msgstr "Gauche"
 
@@ -3198,6 +3287,16 @@ msgstr "Table de gauche"
 msgid "Legacy"
 msgstr "Ancien"
 
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Less than"
+msgstr "Plus petit que"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Less than or equal to"
+msgstr "Plus petit ou égal à"
+
 #: frontend/src2/components/user_menu.ts:57
 msgid "Light mode"
 msgstr "Mode clair"
@@ -3206,12 +3305,24 @@ msgstr "Mode clair"
 msgid "Light shade"
 msgstr "Teinte claire"
 
+#: frontend/src2/translation.test.ts:44 frontend/src2/translation.test.ts:47
+#: frontend/src2/translation.test.ts:66
+msgid "Like"
+msgstr ""
+
+#: frontend/src2/translation.test.ts:67
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:7
+msgctxt "Filter operator"
+msgid "Like"
+msgstr "Contient"
+
 #: frontend/src2/query/helpers.ts:592
 msgid "Limit"
 msgstr "Limite"
 
 #: frontend/src2/charts/components/YAxisConfig.vue:72
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Line"
 msgstr ""
 
@@ -3252,7 +3363,7 @@ msgstr "Chargement des données de la table…"
 
 #: frontend/src2/query/components/SchemaExplorer.vue:114
 #: frontend/src2/query/components/source_selector/DataSourceTableList.vue:63
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Loading tables…"
 msgstr "Chargement des tables…"
 
@@ -3342,7 +3453,7 @@ msgstr "Correspondance par"
 #: frontend/src2/charts/adapter/axis.ts:519
 #: frontend/src2/charts/components/ReferenceLinesConfig.vue:50
 #: frontend/src2/charts/components/YAxisConfig.vue:121
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Max"
 msgstr "Max."
 
@@ -3367,13 +3478,13 @@ msgid "Max Records To Sync"
 msgstr "Nombre maximum d'enregistrements à synchroniser"
 
 #: frontend/src2/charts/components/DonutChartConfigForm.vue:44
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Max segments"
 msgstr "Nombre maximal de segments"
 
 #: frontend/src2/charts/components/SplitByConfig.vue:48
 #: frontend/src2/charts/components/TableChartConfigForm.vue:233
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Max values"
 msgstr "Nombre maximal de valeurs"
 
@@ -3397,7 +3508,7 @@ msgid "Measure name"
 msgstr "Nom de la mesure"
 
 #: frontend/src2/charts/components/TooltipConfig.vue:55
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Measures shown in the tooltip only, never plotted."
 msgstr "Mesures affichées uniquement dans l’info-bulle, jamais tracées."
 
@@ -3411,7 +3522,7 @@ msgid "Members"
 msgstr ""
 
 #: frontend/src2/settings/DataStoreSettings.vue:34
-#: insights/public/frontend/assets/DataStoreSettings-D6qYw1H1.js:1
+#: insights/public/frontend/assets/DataStoreSettings-BQnZAdvf.js:1
 msgid "Memory Limit"
 msgstr "Limite mémoire"
 
@@ -3440,7 +3551,7 @@ msgstr "Requêtes de message"
 #: frontend/src2/charts/adapter/axis.ts:518
 #: frontend/src2/charts/components/ReferenceLinesConfig.vue:49
 #: frontend/src2/charts/components/YAxisConfig.vue:118
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Min"
 msgstr "Min."
 
@@ -3459,7 +3570,7 @@ msgid "Miss"
 msgstr ""
 
 #: frontend/src2/dashboard/DashboardList.vue:390
-#: frontend/src2/data_source/DataSourceList.vue:137
+#: frontend/src2/data_source/DataSourceList.vue:140
 #: frontend/src2/workbook/WorkbookList.vue:293
 msgid "Modified"
 msgstr "Modifié"
@@ -3528,7 +3639,7 @@ msgid "Name Taken"
 msgstr "Nom déjà utilisé"
 
 #: frontend/src2/charts/components/BubbleChartConfigForm.vue:83
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Name column"
 msgstr "Colonne de nom"
 
@@ -3574,8 +3685,8 @@ msgstr "Action requise maintenant"
 msgid "Negative is better"
 msgstr "Une valeur négative est meilleure"
 
-#: frontend/src2/query/components/QueryAlertsDialog.vue:81
-#: frontend/src2/query/components/QueryAlertsDialog.vue:104
+#: frontend/src2/query/components/QueryAlertsDialog.vue:82
+#: frontend/src2/query/components/QueryAlertsDialog.vue:105
 msgid "New Alert"
 msgstr "Nouvelle alerte"
 
@@ -3587,8 +3698,8 @@ msgstr "Nouveau graphique"
 msgid "New Dashboard"
 msgstr "Nouveau tableau de bord"
 
-#: frontend/src2/data_source/DataSourceList.vue:151
-#: frontend/src2/data_source/DataSourceList.vue:169
+#: frontend/src2/data_source/DataSourceList.vue:154
+#: frontend/src2/data_source/DataSourceList.vue:172
 msgid "New Data Source"
 msgstr "Nouvelle source de données"
 
@@ -3644,6 +3755,11 @@ msgstr "Non"
 msgid "No Queries Found"
 msgstr "Aucune requête trouvée"
 
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:21
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
+msgid "No Table Selected"
+msgstr "Aucune table sélectionnée"
+
 #: frontend/src2/data_source/DataSourceTableList.vue:41
 #: frontend/src2/query/components/source_selector/DataSourceTableList.vue:75
 msgid "No Tables Found"
@@ -3657,9 +3773,13 @@ msgstr "Aucune table stockée"
 msgid "No Workbooks"
 msgstr "Aucun classeur"
 
-#: frontend/src2/query/components/QueryAlertsDialog.vue:78
+#: frontend/src2/query/components/QueryAlertsDialog.vue:79
 msgid "No alerts"
 msgstr "Aucune alerte"
+
+#: frontend/src2/workbook/WorkbookSidebar.vue:63
+msgid "No charts"
+msgstr "Aucun graphique"
 
 #: frontend/src2/components/filter_picker/FilterPickerPanel.vue:588
 msgid "No columns found"
@@ -3670,6 +3790,7 @@ msgid "No columns selected"
 msgstr "Aucune colonne sélectionnée"
 
 #: frontend/src2/dashboard/DashboardList.vue:510
+#: frontend/src2/workbook/WorkbookSidebar.vue:82
 msgid "No dashboards"
 msgstr "Aucun tableau de bord"
 
@@ -3688,21 +3809,21 @@ msgstr "Aucune donnée"
 msgid "No data found to download."
 msgstr "Aucune donnée trouvée à télécharger."
 
-#: frontend/src2/data_source/DataSourceList.vue:227
+#: frontend/src2/data_source/DataSourceList.vue:230
 msgid "No data sources found"
 msgstr "Aucune source de données trouvée"
 
-#: frontend/src2/data_source/DataSourceList.vue:148
-#: frontend/src2/data_source/DataSourceList.vue:230
+#: frontend/src2/data_source/DataSourceList.vue:151
+#: frontend/src2/data_source/DataSourceList.vue:233
 msgid "No data sources to display."
 msgstr "Aucune source de données à afficher."
 
-#: frontend/src2/data_source/DataSourceList.vue:147
-#: frontend/src2/data_source/DataSourceList.vue:227
+#: frontend/src2/data_source/DataSourceList.vue:150
+#: frontend/src2/data_source/DataSourceList.vue:230
 msgid "No data sources."
 msgstr "Aucune source de données."
 
-#: frontend/src2/components/result_pane/ResultPane.vue:220
+#: frontend/src2/components/result_pane/ResultPane.vue:221
 msgid "No data to display."
 msgstr "Aucune donnée à afficher."
 
@@ -3711,7 +3832,7 @@ msgid "No dates found"
 msgstr "Aucune date trouvée"
 
 #: frontend/src2/dashboard/FilterIconPicker.vue:82
-#: insights/public/frontend/assets/WorkbookDashboard-DrF9jQ_J.js:1
+#: insights/public/frontend/assets/WorkbookDashboard-v4MITIdh.js:1
 msgid "No icons found"
 msgstr "Aucune icône trouvée"
 
@@ -3732,15 +3853,33 @@ msgstr "Aucun utilisateur correspondant"
 msgid "No operators found"
 msgstr "Aucun opérateur trouvé"
 
+#: insights/public/frontend/assets/Select-DCW56nEw.js:1
+msgid "No options"
+msgstr "Aucune option"
+
 #: frontend/src2/components/UserSelector.vue:59
 msgid "No other Insights users"
 msgstr "Aucun autre utilisateur d'Insights"
+
+#: frontend/src2/workbook/WorkbookSidebar.vue:34
+msgid "No queries"
+msgstr "Aucune requête"
+
+#: insights/public/frontend/assets/MultiSelect-BucC22JE.js:1
+#: insights/public/frontend/assets/Select-DCW56nEw.js:1
+msgid "No results"
+msgstr "Aucun résultat"
+
+#: frontend/sharedWords.js:112
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:6
+msgid "No results found"
+msgstr "Aucun résultat trouvé"
 
 #: frontend/src2/components/result_pane/ResultFind.vue:141
 msgid "No rows match"
 msgstr "Aucune ligne ne correspond"
 
-#: frontend/src2/components/result_pane/ResultPane.vue:213
+#: frontend/src2/components/result_pane/ResultPane.vue:214
 #, python-brace-format
 msgid "No rows match “{0}”"
 msgstr "Aucune ligne ne correspond à « {0} »"
@@ -3758,13 +3897,13 @@ msgstr "Aucune table trouvée dans l'entrepôt de données."
 msgid "No teams"
 msgstr "Aucune équipe"
 
-#: frontend/src2/settings/UsersSettings.vue:87
-#: frontend/src2/users/UserList.vue:84
+#: frontend/src2/settings/UsersSettings.vue:88
+#: frontend/src2/users/UserList.vue:85
 msgid "No users to display."
 msgstr "Aucun utilisateur à afficher."
 
-#: frontend/src2/settings/UsersSettings.vue:86
-#: frontend/src2/users/UserList.vue:83
+#: frontend/src2/settings/UsersSettings.vue:87
+#: frontend/src2/users/UserList.vue:84
 msgid "No users."
 msgstr "Aucun utilisateur."
 
@@ -3772,7 +3911,7 @@ msgstr "Aucun utilisateur."
 msgid "No values found"
 msgstr "Aucune valeur trouvée"
 
-#: frontend/src2/home/HomeWorkbookList.vue:66
+#: frontend/src2/home/HomeWorkbookList.vue:68
 msgid "No workbooks created"
 msgstr "Aucun classeur créé"
 
@@ -3798,7 +3937,7 @@ msgid "Normal"
 msgstr "Normal"
 
 #: frontend/src2/charts/components/BarChartConfigForm.vue:62
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Normalize"
 msgstr "Normaliser"
 
@@ -3806,7 +3945,7 @@ msgstr "Normaliser"
 msgid "Not Editable"
 msgstr "Non modifiable"
 
-#: insights/resolver.py:96
+#: insights/resolver.py:98
 msgid "Not Found"
 msgstr ""
 
@@ -3814,9 +3953,29 @@ msgstr ""
 msgid "Not Permitted"
 msgstr ""
 
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:4
+msgctxt "A filter value"
+msgid "Not Set"
+msgstr "Non renseigné"
+
 #: insights/permissions.py:358
 msgid "Not an Insights user"
 msgstr "Pas un utilisateur Insights"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Not equals"
+msgstr "Différent de"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Not in"
+msgstr "Hors de"
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Not like"
+msgstr "Ne contient pas"
 
 #: insights/insights/doctype/insights_chart_v3/chart_drill.py:560
 msgid "Nothing here aggregates any rows, so there is nothing behind it"
@@ -3844,7 +4003,8 @@ msgstr "Rien à explorer en détail ici"
 msgid "Nothing to drill into: the drill stack is empty"
 msgstr "Rien à explorer en détail : la pile d'exploration est vide"
 
-#: frontend/src2/upgrade/UpgradeStepView.vue:266
+#: frontend/sharedWords.js:169 frontend/src2/upgrade/UpgradeStepView.vue:266
+#: insights/public/frontend/assets/DateTimePicker-BeVR-aLS.js:1
 msgid "Now"
 msgstr ""
 
@@ -3861,7 +4021,7 @@ msgid "Number column is required"
 msgstr "La colonne numérique est requise"
 
 #: frontend/src2/charts/components/NumberFormatSection.vue:17
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Number format"
 msgstr "Format des nombres"
 
@@ -3968,6 +4128,11 @@ msgstr "Ouvrir"
 msgid "Open Desk"
 msgstr "Ouvrir le Bureau"
 
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:30
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
+msgid "Open Selector"
+msgstr "Ouvrir le sélecteur"
+
 #: frontend/src2/upgrade/upgrade_steps.ts:658
 msgid "Open User Permissions"
 msgstr "Ouvrir les permissions utilisateur"
@@ -4067,6 +4232,7 @@ msgid "Opened"
 msgstr ""
 
 #. Label of a JSON field in DocType 'Insights Query v3'
+#: frontend/src2/query/components/QueryOperations.vue:278
 #: insights/insights/doctype/insights_query_v3/insights_query_v3.json:33
 msgid "Operations"
 msgstr "Opérations"
@@ -4099,7 +4265,7 @@ msgstr "Facultatif. Certificat PEM de l'autorité qui a signé le certificat du 
 #: frontend/src2/charts/components/MapChartConfigForm.vue:139
 #: frontend/src2/charts/components/NumberChartConfigForm.vue:101
 #: frontend/src2/charts/components/SankeyChartConfigForm.vue:27
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Options"
 msgstr "Options"
 
@@ -4124,11 +4290,11 @@ msgid "Others can add it to their dashboards"
 msgstr "Les autres peuvent l'ajouter à leurs tableaux de bord"
 
 #: frontend/src2/charts/components/BarChartConfigForm.vue:56
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Overlap"
 msgstr "Chevauchement"
 
-#: frontend/src2/data_source/DataSourceList.vue:124
+#: frontend/src2/data_source/DataSourceList.vue:127
 #: frontend/src2/query/components/QueryInfo.vue:42
 #: frontend/src2/teams/TeamList.vue:35
 #: frontend/src2/workbook/ShareUserRow.vue:31
@@ -4136,7 +4302,7 @@ msgid "Owner"
 msgstr "Responsable"
 
 #: frontend/src2/components/DataTableFooter.vue:49
-#: insights/public/frontend/assets/DataTable-B1uk155a.js:1
+#: insights/public/frontend/assets/DataTable-DxkIGMcR.js:1
 #, python-brace-format
 msgid "Page {0}"
 msgstr ""
@@ -4166,6 +4332,10 @@ msgstr "Personnes"
 #: frontend/src2/upgrade/upgrade_steps.ts:102
 msgid "People edit through the workbook."
 msgstr "Les personnes modifient via le classeur."
+
+#: frontend/src2/dashboard/DashboardShareDialog.vue:181
+msgid "People with access"
+msgstr "Personnes ayant accès"
 
 #: frontend/src2/dashboard/DashboardShareDialog.vue:152
 msgid "People with only these roles see Not Permitted in place of the charts that read them."
@@ -4235,7 +4405,7 @@ msgid "Pick one of the workbook's charts, or drag one in from the sidebar."
 msgstr "Choisissez l'un des graphiques du classeur, ou faites-en glisser un depuis la barre latérale."
 
 #: frontend/src2/charts/components/TableChartConfigForm.vue:203
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Pin column"
 msgstr "Épingler la colonne"
 
@@ -4292,7 +4462,7 @@ msgstr "Préréglages"
 msgid "Preview Image"
 msgstr "Image d'aperçu"
 
-#: frontend/src2/dashboard/dashboards.ts:91
+#: frontend/src2/dashboard/dashboards.ts:93
 msgid "Preview image updated successfully"
 msgstr "Image d'aperçu mise à jour avec succès"
 
@@ -4393,9 +4563,13 @@ msgstr "Requêtes"
 #: insights/insights/doctype/insights_query_reference/insights_query_reference.json:20
 #: insights/insights/doctype/insights_query_reference/insights_query_reference.json:31
 #: insights/insights/doctype/insights_settings/insights_settings.json:105
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Query"
 msgstr "Requête"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:26
+msgid "Query Builder"
+msgstr "Générateur de requêtes"
 
 #: frontend/src2/workbook/WorkbookLineageDialog.vue:141
 msgid "Query Lineage"
@@ -4444,7 +4618,7 @@ msgid "Reading not found"
 msgstr "Valeur introuvable"
 
 #: frontend/src2/charts/components/NumberChartConfigForm.vue:104
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Readings"
 msgstr "Relevés"
 
@@ -4497,6 +4671,12 @@ msgstr "Requêtes référençantes"
 #: frontend/src2/charts/components/ChartBuilderActions.vue:101
 #: frontend/src2/dashboard/DashboardBody.vue:56
 #: frontend/src2/data_source/DataSourceTableList.vue:44
+#: frontend/src2/translation.test.ts:33 frontend/src2/translation.test.ts:53
+msgid "Refresh"
+msgstr "Actualiser"
+
+#: frontend/src2/translation.test.ts:68
+msgctxt "Filter operator"
 msgid "Refresh"
 msgstr "Actualiser"
 
@@ -4546,6 +4726,10 @@ msgstr "Supprimer le tri"
 msgid "Remove anyone from its sharing who should not open all of it."
 msgstr "Retirez du partage les personnes qui ne doivent pas tout ouvrir."
 
+#: frontend/sharedWords.js:94
+msgid "Remove filter"
+msgstr "Supprimer le filtre"
+
 #: frontend/src2/dashboard/DashboardCard.vue:65
 #: frontend/src2/dashboard/DashboardList.vue:167
 #: frontend/src2/dashboard/DashboardList.vue:347
@@ -4554,7 +4738,7 @@ msgid "Remove from favorites"
 msgstr "Retirer des favoris"
 
 #: frontend/src2/dashboard/FilterIconPicker.vue:91
-#: insights/public/frontend/assets/WorkbookDashboard-DrF9jQ_J.js:1
+#: insights/public/frontend/assets/WorkbookDashboard-v4MITIdh.js:1
 msgid "Remove icon"
 msgstr "Retirer l'icône"
 
@@ -4650,7 +4834,7 @@ msgstr ""
 #: frontend/src2/charts/components/SankeyChartConfigForm.vue:61
 #: frontend/src2/charts/components/YAxisConfig.vue:83
 #: frontend/src2/helpers/constants.ts:50
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Right"
 msgstr "Droite"
 
@@ -4684,7 +4868,7 @@ msgstr ""
 #: frontend/src2/settings/DataStoreSettings.vue:26
 #: insights/insights/doctype/insights_table_import_log/insights_table_import_log.json:101
 #: insights/insights/doctype/insights_table_v3/insights_table_v3.json:96
-#: insights/public/frontend/assets/DataStoreSettings-D6qYw1H1.js:1
+#: insights/public/frontend/assets/DataStoreSettings-BQnZAdvf.js:1
 msgid "Row Limit"
 msgstr "Limite de lignes"
 
@@ -4694,13 +4878,13 @@ msgid "Row Size (KB)"
 msgstr "Taille de ligne (Ko)"
 
 #: frontend/src2/charts/components/TableChartConfigForm.vue:268
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Row totals"
 msgstr "Totaux des lignes"
 
 #: frontend/src2/charts/components/TableChartConfigForm.vue:175
 #: frontend/src2/charts/drill/ChartDrillDown.vue:124
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Rows"
 msgstr "Lignes"
 
@@ -4753,6 +4937,10 @@ msgstr "SHA-256 de la clé envoyée par e-mail à la personne invitée. La clé 
 #: insights/insights/doctype/insights_query_execution_log/insights_query_execution_log.json:28
 msgid "SQL"
 msgstr "SQL"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:41
+msgid "SQL Editor"
+msgstr "Éditeur SQL"
 
 #: frontend/src2/query/helpers.ts:546
 msgid "SQL column (from v2)"
@@ -4840,21 +5028,25 @@ msgstr "Schéma"
 msgid "Script"
 msgstr "Script"
 
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:55
+msgid "Script Editor"
+msgstr "Éditeur de script"
+
 #: frontend/src2/query/query.ts:750
 msgid "Script variables have been saved securely."
 msgstr "Les variables de script ont été enregistrées de manière sécurisée."
 
 #: frontend/src2/charts/drill/DrillMenu.vue:126
 #: frontend/src2/data_store/DataStoreList.vue:93
-#: frontend/src2/query/components/QueryAlertsDialog.vue:98
-#: frontend/src2/settings/UsersSettings.vue:156
-#: frontend/src2/teams/TeamList.vue:101 frontend/src2/users/UserList.vue:166
+#: frontend/src2/query/components/QueryAlertsDialog.vue:99
+#: frontend/src2/settings/UsersSettings.vue:157
+#: frontend/src2/teams/TeamList.vue:101 frontend/src2/users/UserList.vue:167
 msgid "Search"
 msgstr "Recherche"
 
 #: frontend/src2/dashboard/DashboardList.vue:221
 #: frontend/src2/dashboard/DashboardList.vue:255
-#: frontend/src2/data_source/DataSourceList.vue:184
+#: frontend/src2/data_source/DataSourceList.vue:187
 #: frontend/src2/data_source/DataSourceTableList.vue:76
 #: frontend/src2/query/components/source_selector/DataSourceTableList.vue:92
 #: frontend/src2/query/components/source_selector/WorkbookQueryList.vue:64
@@ -4866,8 +5058,13 @@ msgstr "Rechercher par titre"
 msgid "Search by name"
 msgstr "Rechercher par nom"
 
+#: frontend/src2/dashboard/DashboardShareDialog.vue:166
+#: frontend/src2/workbook/WorkbookShareDialog.vue:137
+msgid "Search by name or email"
+msgstr "Rechercher par nom ou courriel"
+
 #: frontend/src2/dashboard/FilterIconPicker.vue:59
-#: insights/public/frontend/assets/WorkbookDashboard-DrF9jQ_J.js:1
+#: insights/public/frontend/assets/WorkbookDashboard-v4MITIdh.js:1
 msgid "Search icons..."
 msgstr "Rechercher des icônes..."
 
@@ -4880,13 +5077,19 @@ msgid "Search nodes\\u2026"
 msgstr "Rechercher des nœuds…"
 
 #: frontend/src2/query/components/SchemaExplorer.vue:98
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Search tables and columns..."
 msgstr "Rechercher des tables et des colonnes..."
 
 #: frontend/src2/components/UserSelector.vue:88
 msgid "Search user..."
 msgstr "Rechercher un utilisateur..."
+
+#: frontend/sharedWords.js:110
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:6
+#, python-brace-format
+msgid "Search {0}"
+msgstr "Rechercher {0}"
 
 #: frontend/src2/charts/components/MeasurePicker.vue:366
 msgid "Search..."
@@ -4914,12 +5117,17 @@ msgstr "Failles de sécurité"
 msgid "Select"
 msgstr "Sélectionner"
 
+#: frontend/sharedWords.js:152
+#: insights/public/frontend/assets/MultiSelect-BucC22JE.js:2
+msgid "Select All"
+msgstr ""
+
 #: frontend/src2/dashboard/DashboardChartSelectorDialog.vue:63
 msgid "Select Charts"
 msgstr "Sélectionner des graphiques"
 
 #: frontend/src2/components/ColorInput.vue:7
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Select Color"
 msgstr "Choisir une couleur"
 
@@ -4955,20 +5163,24 @@ msgstr "Sélectionner la source"
 msgid "Select Table"
 msgstr "Sélectionner la table"
 
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:5
+msgid "Select a Value"
+msgstr "Sélectionnez une valeur"
+
 #: frontend/src2/charts/components/DimensionPicker.vue:94
 #: frontend/src2/charts/components/DimensionPicker.vue:111
 #: frontend/src2/dashboard/DashboardFilterEditor.vue:253
-#: insights/public/frontend/assets/FiltersSelectorDialog-BeSj0CcW.js:1
+#: insights/public/frontend/assets/FiltersSelectorDialog-CzxerWW5.js:1
 msgid "Select a column"
 msgstr "Sélectionner une colonne"
 
-#: frontend/src2/data_source/DataSourceList.vue:239
+#: frontend/src2/data_source/DataSourceList.vue:242
 #: frontend/src2/query/components/NativeQueryEditor.vue:122
 msgid "Select a data source"
 msgstr "Sélectionner une source de données"
 
 #: frontend/src2/query/components/SchemaExplorer.vue:123
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Select a data source to explore tables"
 msgstr "Sélectionnez une source de données pour explorer les tables"
 
@@ -4985,6 +5197,11 @@ msgstr "Sélectionnez une requête"
 msgid "Select a query for the message query {0}"
 msgstr "Sélectionnez une requête pour la requête de message {0}"
 
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:24
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
+msgid "Select a source table to start building your query."
+msgstr "Sélectionnez une table source pour commencer à créer votre requête."
+
 #: frontend/src2/dashboard/DashboardFilterEditor.vue:350
 msgid "Select a span..."
 msgstr "Sélectionnez un intervalle..."
@@ -4993,10 +5210,18 @@ msgstr "Sélectionnez un intervalle..."
 msgid "Select a table or query to start building your query"
 msgstr "Sélectionnez une table ou requête pour commencer à construire votre requête"
 
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:5
+msgid "Select an Option"
+msgstr "Sélectionnez une option"
+
 #: frontend/src2/dashboard/FilterIconPicker.vue:53
-#: insights/public/frontend/assets/WorkbookDashboard-DrF9jQ_J.js:1
+#: insights/public/frontend/assets/WorkbookDashboard-v4MITIdh.js:1
 msgid "Select an icon"
 msgstr "Sélectionnez une icône"
+
+#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:16
+msgid "Select an interface to start"
+msgstr "Sélectionnez une interface pour commencer"
 
 #: frontend/src2/query/components/AddOperationPopover.vue:144
 msgid "Select an operation"
@@ -5006,9 +5231,35 @@ msgstr "Sélectionner une opération"
 msgid "Select an option"
 msgstr "Sélectionner une option"
 
+#: insights/public/frontend/assets/DateTimePicker-BeVR-aLS.js:1
+msgid "Select date"
+msgstr "Sélectionnez une date"
+
+#: insights/public/frontend/assets/DateTimePicker-BeVR-aLS.js:1
+msgid "Select date & time"
+msgstr "Sélectionnez une date et une heure"
+
+#: frontend/sharedWords.js:91
+msgid "Select field"
+msgstr "Sélectionnez un champ"
+
 #: frontend/src2/dashboard/DashboardFilterEditor.vue:298
 msgid "Select operator..."
 msgstr "Sélectionner l'opérateur..."
+
+#: insights/public/frontend/assets/MultiSelect-BucC22JE.js:1
+#: insights/public/frontend/assets/Select-DCW56nEw.js:1
+msgid "Select option"
+msgstr "Sélectionnez une option"
+
+#: frontend/sharedWords.js:106
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:6
+msgid "Select options"
+msgstr "Sélectionnez des options"
+
+#: insights/public/frontend/assets/DateTimePicker-BeVR-aLS.js:1
+msgid "Select range"
+msgstr "Sélectionnez une plage"
 
 #: frontend/src2/charts/components/RegionMappingDialog.vue:244
 #: frontend/src2/charts/components/RegionMappingDialog.vue:296
@@ -5018,6 +5269,11 @@ msgstr "Sélectionner une région..."
 #: frontend/src2/components/VisibilitySelector.vue:56
 msgid "Select roles"
 msgstr "Sélectionner des rôles"
+
+#: frontend/sharedWords.js:170
+#: insights/public/frontend/assets/DateTimePicker-BeVR-aLS.js:1
+msgid "Select time"
+msgstr "Sélectionnez une heure"
 
 #: frontend/src2/data_store/ImportTableDialog.vue:73
 #, python-brace-format
@@ -5032,8 +5288,8 @@ msgstr "Vente, Stock, Comptabilité, Paie et plus sont prêts à l'emploi."
 msgid "Send Alert"
 msgstr "Envoyer l'alerte"
 
-#: frontend/src2/settings/UsersSettings.vue:183
-#: frontend/src2/users/UserList.vue:180
+#: frontend/src2/settings/UsersSettings.vue:184
+#: frontend/src2/users/UserList.vue:181
 msgid "Send Invitation"
 msgstr "Envoyer l'invitation"
 
@@ -5058,13 +5314,19 @@ msgid "Sequential"
 msgstr "Séquentiel"
 
 #: frontend/src2/charts/components/YAxisConfig.vue:53
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Series"
 msgstr "Séries"
 
 #: insights/resources.py:257
 msgid "Server is busy. Please try again in a few seconds."
 msgstr "Le serveur est occupé. Réessayez dans quelques secondes."
+
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:4
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:5
+msgctxt "A filter value"
+msgid "Set"
+msgstr "Renseigné"
 
 #: frontend/src2/upgrade/upgrade_steps.ts:915
 msgid "Set Fiscal Year Start to choose."
@@ -5083,12 +5345,12 @@ msgid "Set it again if you want it."
 msgstr "Redéfinissez-le si vous le souhaitez."
 
 #: frontend/src2/settings/DataStoreSettings.vue:35
-#: insights/public/frontend/assets/DataStoreSettings-D6qYw1H1.js:1
+#: insights/public/frontend/assets/DataStoreSettings-BQnZAdvf.js:1
 msgid "Set the maximum memory usage while importing tables into the data store. Default is 512MB"
 msgstr "Définir l'utilisation mémoire maximale lors de l'import des tables. Par défaut : 512 Mo"
 
 #: frontend/src2/settings/DataStoreSettings.vue:27
-#: insights/public/frontend/assets/DataStoreSettings-D6qYw1H1.js:1
+#: insights/public/frontend/assets/DataStoreSettings-BQnZAdvf.js:1
 #, python-brace-format
 msgid "Set the maximum number of rows per table that will be imported into the data store. Default is {0}"
 msgstr "Définissez le nombre maximal de lignes par table importées dans le magasin de données. Valeur par défaut : {0}"
@@ -5101,7 +5363,7 @@ msgstr "Définir le début de l'exercice fiscal pour l'organisation. Ceci sera u
 msgid "Set the start of the week for the organization. This will be used to calculate weekly data."
 msgstr "Définir le début de la semaine pour l'organisation. Ceci sera utilisé pour calculer les données hebdomadaires."
 
-#: frontend/src2/query/components/QueryAlertsDialog.vue:79
+#: frontend/src2/query/components/QueryAlertsDialog.vue:80
 msgid "Set up alerts to get notified when a condition is met"
 msgstr "Configurez des alertes pour être notifié lorsqu'une condition est remplie"
 
@@ -5120,7 +5382,7 @@ msgstr "Paramètres mis à jour"
 
 #: frontend/src2/charts/components/BubbleChartConfigForm.vue:29
 #: frontend/src2/dashboard/DashboardFilterEditor.vue:40
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Setup"
 msgstr "Configuration"
 
@@ -5146,7 +5408,9 @@ msgstr "Échec de la configuration"
 msgid "Shade a cell this far away, in percent"
 msgstr "Teinter une cellule à cette distance, en pourcentage"
 
+#: frontend/src2/dashboard/DashboardShareDialog.vue:175
 #: frontend/src2/workbook/WorkbookNavbarActions.vue:54
+#: frontend/src2/workbook/WorkbookShareDialog.vue:148
 msgid "Share"
 msgstr ""
 
@@ -5209,7 +5473,7 @@ msgstr "Partager avec cette adresse"
 msgid "Shared"
 msgstr "Partagé"
 
-#: insights/resolver.py:113
+#: insights/resolver.py:115
 #, python-brace-format
 msgid "Shared with {0}"
 msgstr ""
@@ -5222,8 +5486,8 @@ msgstr "Partage"
 msgid "Sharing a chart or dashboard only lets them read it."
 msgstr "Partager un graphique ou un tableau de bord permet seulement de le lire."
 
-#: frontend/src2/workbook/WorkbookNavbar.vue:42
-#: frontend/src2/workbook/WorkbookNavbar.vue:52
+#: frontend/src2/workbook/WorkbookNavbar.vue:43
+#: frontend/src2/workbook/WorkbookNavbar.vue:53
 #, python-brace-format
 msgid "Shipped with {0}. Duplicate it to make changes."
 msgstr "Livré avec {0}. Dupliquez-le pour y apporter des modifications."
@@ -5275,7 +5539,7 @@ msgid "Showing {0}–{1} of {2} rows"
 msgstr "Lignes {0} à {1} sur {2}"
 
 #: frontend/src2/charts/components/NumberChartConfigForm.vue:140
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Shown beside the title"
 msgstr "Affiché à côté du titre"
 
@@ -5296,7 +5560,7 @@ msgid "Site data now follows desk permissions,"
 msgstr "Les données du site suivent désormais les permissions du Bureau,"
 
 #: frontend/src2/charts/components/BubbleChartConfigForm.vue:63
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Size column"
 msgstr "Colonne de taille"
 
@@ -5365,17 +5629,17 @@ msgid "Sources"
 msgstr ""
 
 #: frontend/src2/charts/components/NumberChartConfigForm.vue:208
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Sparkline"
 msgstr ""
 
 #: frontend/src2/charts/components/SplitByConfig.vue:36
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Split Series"
 msgstr "Séparer les séries"
 
 #: frontend/src2/charts/components/SplitByConfig.vue:39
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Split by"
 msgstr "Ventiler par"
 
@@ -5391,7 +5655,7 @@ msgstr "Clé stable utilisée pour identifier la dernière version de chaque lig
 
 #: frontend/src2/charts/components/BarChartConfigForm.vue:50
 #: frontend/src2/charts/components/LineChartConfigForm.vue:59
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Stack"
 msgstr "Empiler"
 
@@ -5448,9 +5712,9 @@ msgstr "Statistiques — {0}"
 #. Label of a Select field in DocType 'Insights User Invitation'
 #: frontend/src2/dashboard/filter_icons.ts:115
 #: frontend/src2/data_source/DataSourceList.vue:115
-#: frontend/src2/query/components/QueryAlertsDialog.vue:42
-#: frontend/src2/settings/UsersSettings.vue:38
-#: frontend/src2/users/UserList.vue:38
+#: frontend/src2/query/components/QueryAlertsDialog.vue:43
+#: frontend/src2/settings/UsersSettings.vue:39
+#: frontend/src2/users/UserList.vue:39
 #: insights/insights/doctype/insights_data_source_v3/insights_data_source_v3.json:55
 #: insights/insights/doctype/insights_query_execution_log/insights_query_execution_log.json:72
 #: insights/insights/doctype/insights_table_import_log/insights_table_import_log.json:128
@@ -5505,7 +5769,7 @@ msgstr "Somme de..."
 #: frontend/src2/query/components/QueryOperations.vue:197
 #: frontend/src2/query/components/SummarySelectorDialog.vue:98
 #: frontend/src2/query/helpers.ts:557
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Summarize"
 msgstr "Résumer"
 
@@ -5613,7 +5877,7 @@ msgid "Table {0} is not {1}.{2}"
 msgstr "La table {0} n'est pas {1}.{2}"
 
 #: frontend/src2/query/components/SchemaExplorer.vue:93
-#: insights/public/frontend/assets/WorkbookQuery-DtwMpGQe.js:6
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
 msgid "Tables"
 msgstr "Tables"
 
@@ -5656,15 +5920,15 @@ msgstr "Nom de l'équipe"
 msgid "Team Permissions"
 msgstr "Permissions de l'équipe"
 
-#: frontend/src2/teams/teams.ts:55
+#: frontend/src2/teams/teams.ts:56
 msgid "Team created"
 msgstr "Équipe créée"
 
-#: frontend/src2/teams/teams.ts:76
+#: frontend/src2/teams/teams.ts:77
 msgid "Team deleted"
 msgstr "Équipe supprimée"
 
-#: frontend/src2/teams/teams.ts:97
+#: frontend/src2/teams/teams.ts:98
 msgid "Team updated"
 msgstr "Équipe mise à jour"
 
@@ -5704,7 +5968,7 @@ msgstr "Colonne temporelle utilisée pour détecter les lignes modifiées depuis
 #: frontend/src2/helpers/constants.ts:23
 #: frontend/src2/query/components/FormatRule.vue:284
 #: frontend/src2/query/components/FormatRule.vue:597
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Text"
 msgstr "Texte"
 
@@ -5716,7 +5980,7 @@ msgstr "Le"
 msgid "The Span Has Moved"
 msgstr "L'intervalle a été déplacé"
 
-#: insights/insights/doctype/insights_team/insights_team.py:448
+#: insights/insights/doctype/insights_team/insights_team.py:486
 #, python-brace-format
 msgid "The Table Restriction on {0}, {1}, is not a condition on its columns. Name a column as it is, like {2}."
 msgstr "La restriction de table sur {0}, {1}, n'est pas une condition sur ses colonnes. Nommez une colonne telle quelle, comme {2}."
@@ -6107,6 +6371,10 @@ msgstr "Ce site utilise désormais Insights v3.50. Les pages suivantes présente
 msgid "This site's Frappe cannot draw a whole dashboard as an image. It needs a Frappe version whose page preview can capture a full page."
 msgstr "Le Frappe de ce site ne peut pas dessiner un tableau de bord entier sous forme d'image. Il faut une version de Frappe dont l'aperçu de page sait capturer une page complète."
 
+#: frontend/src2/workbook/Workbook.vue:159
+msgid "This tab does not exist"
+msgstr "Cet onglet n'existe pas"
+
 #: insights/upgrade.py:127
 msgid "This upgrade item is not open to you."
 msgstr "Cette mise à niveau ne vous est pas accessible."
@@ -6169,6 +6437,11 @@ msgstr "Temps écoulé (secondes)"
 msgid "Times in {0}"
 msgstr "Heures en {0}"
 
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:1
+msgctxt "Filter operator"
+msgid "Timespan"
+msgstr "Période"
+
 #. Label of a Data field in DocType 'Insights Alert'
 #. Label of a Data field in DocType 'Insights Chart v3'
 #. Label of a Data field in DocType 'Insights Dashboard v3'
@@ -6184,8 +6457,9 @@ msgstr "Heures en {0}"
 #: frontend/src2/data_source/ConnectMariaDBDialog.vue:28
 #: frontend/src2/data_source/ConnectPostgreSQLDialog.vue:29
 #: frontend/src2/data_source/DataSourceList.vue:107
-#: frontend/src2/query/components/QueryAlertsDialog.vue:38
+#: frontend/src2/query/components/QueryAlertsDialog.vue:39
 #: frontend/src2/query/components/source_selector/WorkbookQueryList.vue:33
+#: frontend/src2/translation.test.ts:42 frontend/src2/translation.test.ts:48
 #: frontend/src2/workbook/WorkbookList.vue:40
 #: frontend/src2/workbook/WorkbookList.vue:289
 #: insights/insights/doctype/insights_alert/insights_alert.json:69
@@ -6212,9 +6486,10 @@ msgstr "À lire"
 msgid "To show guests what you can read, turn on Run as owner in its sharing."
 msgstr "Pour montrer aux invités ce que vous pouvez lire, activez « Lancer en tant que propriétaire » dans son partage."
 
-#: frontend/src2/charts/window.ts:168
+#: frontend/sharedWords.js:161 frontend/src2/charts/window.ts:168
 #: frontend/src2/components/filter_picker/filter_picker.ts:405
 #: frontend/src2/query/components/ColumnFilterTypeDate.vue:43
+#: insights/public/frontend/assets/DateTimePicker-BeVR-aLS.js:1
 msgid "Today"
 msgstr "Aujourd'hui"
 
@@ -6231,7 +6506,7 @@ msgid "Too many duplicate columns"
 msgstr "Trop de colonnes en double"
 
 #: frontend/src2/charts/components/TooltipConfig.vue:44
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Tooltip"
 msgstr "Info-bulle"
 
@@ -6260,7 +6535,7 @@ msgid "Total Syncs"
 msgstr "Total des synchronisations"
 
 #: frontend/src2/charts/components/YAxisConfig.vue:97
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Trend line"
 msgstr "Ligne de tendance"
 
@@ -6272,7 +6547,7 @@ msgstr "Essayez un autre filtre."
 msgid "Try a different search or filter."
 msgstr "Essayez une autre recherche ou un autre filtre."
 
-#: frontend/src2/data_source/DataSourceList.vue:230
+#: frontend/src2/data_source/DataSourceList.vue:233
 msgid "Try a different title."
 msgstr "Essayez un autre titre."
 
@@ -6283,6 +6558,10 @@ msgstr "Réessayer"
 #: frontend/src2/components/DemoDataBanner.vue:37
 msgid "Try demo data"
 msgstr "Essayer les données de démonstration"
+
+#: frontend/src2/workbook/Workbook.vue:160
+msgid "Try switching to another tab"
+msgstr "Essayez de passer à un autre onglet"
 
 #. Option for the 'Week Starts On' (Select) field in DocType 'Insights
 #. Settings'
@@ -6306,8 +6585,8 @@ msgstr "Deux requêtes de messages portent le nom {0}"
 #: frontend/src2/dashboard/DashboardFilterEditor.vue:226
 #: insights/insights/doctype/insights_data_source_v3/insights_data_source_v3.json:197
 #: insights/insights/doctype/insights_folder/insights_folder.json:38
-#: insights/public/frontend/assets/FiltersSelectorDialog-BeSj0CcW.js:1
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/FiltersSelectorDialog-CzxerWW5.js:1
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Type"
 msgstr "Type"
 
@@ -6343,6 +6622,11 @@ msgstr "Nombre de valeurs distinctes de…"
 msgid "Unit"
 msgstr "Unité"
 
+#: frontend/src2/translation.test.ts:69
+msgctxt "Filter operator"
+msgid "Unknown"
+msgstr "Inconnu"
+
 #: frontend/src2/charts/components/RegionMappingDialog.vue:217
 msgid "Unresolved Locations"
 msgstr "Lieux non reconnus"
@@ -6375,13 +6659,17 @@ msgstr "Tableau de bord sans titre"
 msgid "Untitled Query"
 msgstr "Requête sans titre"
 
+#: frontend/src2/workbook/WorkbookNavbar.vue:33
+msgid "Untitled Workbook"
+msgstr "Classeur sans titre"
+
 #: frontend/src2/charts/window.ts:202
 msgid "Up to today"
 msgstr "Jusqu'à aujourd'hui"
 
 #: frontend/src2/settings/DataStoreSettings.vue:43
 #: frontend/src2/settings/GeneralSettings.vue:86
-#: insights/public/frontend/assets/DataStoreSettings-D6qYw1H1.js:1
+#: insights/public/frontend/assets/DataStoreSettings-BQnZAdvf.js:1
 msgid "Update"
 msgstr "Mettre à jour"
 
@@ -6410,7 +6698,7 @@ msgstr "Mise à jour ou insertion"
 msgid "Updating Tables"
 msgstr "Mise à jour des tables"
 
-#: frontend/src2/dashboard/dashboards.ts:88
+#: frontend/src2/dashboard/dashboards.ts:90
 msgid "Updating preview image..."
 msgstr "Mise à jour de l'aperçu en cours…"
 
@@ -6466,8 +6754,8 @@ msgstr "Utiliser « {0} »"
 
 #. Label of a Link field in DocType 'Insights Team Member'
 #. Label of a Link field in DocType 'Insights Upgrade Item'
-#: frontend/src2/settings/UsersSettings.vue:30
-#: frontend/src2/users/UserList.vue:30
+#: frontend/src2/settings/UsersSettings.vue:31
+#: frontend/src2/users/UserList.vue:31
 #: insights/insights/doctype/insights_team_member/insights_team_member.json:16
 #: insights/insights/doctype/insights_upgrade_item/insights_upgrade_item.json:44
 msgid "User"
@@ -6489,7 +6777,7 @@ msgstr "Utilisateur mis à jour avec succès"
 msgid "Username"
 msgstr "Nom d'Utilisateur"
 
-#: frontend/src2/settings/Settings.vue:36 frontend/src2/users/UserList.vue:149
+#: frontend/src2/settings/Settings.vue:36 frontend/src2/users/UserList.vue:150
 msgid "Users"
 msgstr "Utilisateurs"
 
@@ -6515,7 +6803,7 @@ msgstr "Échec de la validation"
 #: frontend/src2/query/components/FormatRule.vue:579
 #: frontend/src2/query/components/FormatRule.vue:581
 #: insights/insights/doctype/insights_secret_key/insights_secret_key.json:24
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Value"
 msgstr "Valeur"
 
@@ -6528,7 +6816,7 @@ msgstr "La colonne de valeur est requise"
 
 #: frontend/src2/charts/components/HeatmapChartConfigForm.vue:61
 #: frontend/src2/charts/components/TableChartConfigForm.vue:245
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Values"
 msgstr "Valeurs"
 
@@ -6680,6 +6968,10 @@ msgstr "Les nouveautés, et ce que la mise à niveau vous laisse à faire"
 msgid "What's New"
 msgstr ""
 
+#: frontend/sharedWords.js:89
+msgid "Where"
+msgstr ""
+
 #: frontend/src2/charts/window.ts:203
 msgid "Whole current period"
 msgstr "Toute la période en cours"
@@ -6689,7 +6981,7 @@ msgid "Wide"
 msgstr "Large"
 
 #: frontend/src2/charts/components/TableChartConfigForm.vue:186
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Width"
 msgstr ""
 
@@ -6719,7 +7011,7 @@ msgstr "Accès aux classeurs"
 msgid "Workbook duplicated successfully"
 msgstr "Classeur dupliqué avec succès"
 
-#: frontend/src2/workbook/workbooks.ts:47
+#: frontend/src2/workbook/workbooks.ts:48
 msgid "Workbook imported successfully"
 msgstr "Classeur importé avec succès"
 
@@ -6733,7 +7025,7 @@ msgstr "Classeur | Insights"
 
 #: frontend/src2/components/NeoCockpitInsightsSidebar.vue:53
 #: frontend/src2/components/nav_links.ts:24
-#: frontend/src2/home/HomeWorkbookList.vue:36
+#: frontend/src2/home/HomeWorkbookList.vue:37
 #: frontend/src2/workbook/WorkbookList.vue:149
 msgid "Workbooks"
 msgstr "Classeurs"
@@ -6743,7 +7035,7 @@ msgid "World Map"
 msgstr "Carte du monde"
 
 #: frontend/src2/charts/components/TableChartConfigForm.vue:198
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Wrap text"
 msgstr "Retour à la ligne automatique"
 
@@ -6772,13 +7064,13 @@ msgid "X (vertical)"
 msgstr ""
 
 #: frontend/src2/charts/components/XAxisConfig.vue:19
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "X Axis"
 msgstr "Axe X"
 
 #: frontend/src2/charts/components/BubbleChartConfigForm.vue:32
 #: frontend/src2/charts/components/HeatmapChartConfigForm.vue:31
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "X axis"
 msgstr "Axe X"
 
@@ -6803,28 +7095,28 @@ msgid "Y (horizontal)"
 msgstr ""
 
 #: frontend/src2/charts/components/YAxisConfig.vue:51
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Y Axis"
 msgstr ""
 
 #: frontend/src2/charts/components/YAxisConfig.vue:109
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Y Axis Options"
 msgstr "Options de l'axe Y"
 
 #: frontend/src2/charts/components/BubbleChartConfigForm.vue:45
 #: frontend/src2/charts/components/HeatmapChartConfigForm.vue:36
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Y axis"
 msgstr "Axe Y"
 
 #: frontend/src2/charts/components/YAxisConfig.vue:120
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Y-Max"
 msgstr "Max Y"
 
 #: frontend/src2/charts/components/YAxisConfig.vue:117
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "Y-Min"
 msgstr "Min Y"
 
@@ -6843,6 +7135,7 @@ msgid "Year to date"
 msgstr "Année à ce jour"
 
 #: frontend/src2/query/components/UnionSelectorDialog.vue:145
+#: insights/public/frontend/assets/AccessLabel-C1k3BFKh.js:5
 msgid "Yes"
 msgstr "Oui"
 
@@ -6872,6 +7165,11 @@ msgstr "Vous n'êtes pas autorisé à télécharger ces données. Contactez votr
 #: insights/insights/doctype/insights_chart_v3/chart_drill.py:400
 msgid "You are not allowed to see what is behind this chart"
 msgstr "Vous n'êtes pas autorisé à voir ce qui se cache derrière ce graphique"
+
+#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:26
+#: insights/public/frontend/assets/WorkbookQuery-CB8lDjaD.js:6
+msgid "You can also select a query as a source."
+msgstr "Vous pouvez aussi choisir une requête comme source."
 
 #: frontend/src2/query/components/AlertSetupDialog.vue:408
 msgid "You can use markdown to format the message. Use double asterisks (**) for bold text. You can use the following fields in the message:"
@@ -6924,7 +7222,7 @@ msgstr "Vous n'avez pas accès à cette table"
 msgid "You do not have permission to access the message query {0}"
 msgstr "Vous n'avez pas la permission d'accéder à la requête de messages {0}"
 
-#: insights/insights/doctype/insights_team/insights_team.py:321
+#: insights/insights/doctype/insights_team/insights_team.py:359
 msgid "You do not have permission to access this data source"
 msgstr "Vous n'avez pas la permission d'accéder à cette source de données"
 
@@ -6936,7 +7234,7 @@ msgstr "Vous n'avez pas la permission d'accéder à cette requête"
 msgid "You do not have permission to access this resource"
 msgstr "Vous n'avez pas la permission d'accéder à cette ressource"
 
-#: insights/insights/doctype/insights_team/insights_team.py:360
+#: insights/insights/doctype/insights_team/insights_team.py:398
 msgid "You do not have permission to access this table"
 msgstr "Vous n'avez pas la permission d'accéder à cette table"
 
@@ -6962,15 +7260,15 @@ msgstr "Vous n'avez pas la permission de partager ce classeur"
 msgid "You don't have access to any dashboards"
 msgstr "Vous n'avez accès à aucun tableau de bord"
 
-#: insights/resolver.py:81
+#: insights/resolver.py:83
 msgid "You don't have access to the data on this dashboard"
 msgstr "Vous n'avez pas accès aux données de ce tableau de bord"
 
-#: frontend/src2/charts/components/ChartBody.vue:218 insights/resolver.py:111
+#: frontend/src2/charts/components/ChartBody.vue:218 insights/resolver.py:113
 msgid "You don't have access to this chart"
 msgstr "Vous n'avez pas accès à ce graphique"
 
-#: frontend/src2/dashboard/DashboardBody.vue:88 insights/resolver.py:114
+#: frontend/src2/dashboard/DashboardBody.vue:88 insights/resolver.py:116
 msgid "You don't have access to this dashboard"
 msgstr "Vous n'avez pas accès à ce tableau de bord"
 
@@ -6978,8 +7276,12 @@ msgstr "Vous n'avez pas accès à ce tableau de bord"
 msgid "You don't have access to this workbook"
 msgstr "Vous n'avez pas accès à ce classeur"
 
-#: frontend/src2/workbook/WorkbookNavbar.vue:69
-#: frontend/src2/workbook/WorkbookNavbar.vue:73
+#: frontend/src2/workbook/Workbook.vue:164
+msgid "You have not added any queries yet"
+msgstr "Vous n'avez pas encore ajouté de requête"
+
+#: frontend/src2/workbook/WorkbookNavbar.vue:70
+#: frontend/src2/workbook/WorkbookNavbar.vue:74
 msgid "You have read-only access to this workbook"
 msgstr "Vous n'avez qu'un accès en lecture seule à ce classeur"
 
@@ -7009,7 +7311,7 @@ msgstr "Votre montée en gamme"
 msgid "Your settings have been updated successfully"
 msgstr "Vos paramètres ont été mis à jour avec succès"
 
-#: frontend/src2/home/HomeWorkbookList.vue:69
+#: frontend/src2/home/HomeWorkbookList.vue:71
 msgid "Your workbooks will appear here. Create a new workbook to get started."
 msgstr "Vos classeurs apparaîtront ici. Créez un nouveau classeur pour commencer."
 
@@ -7045,7 +7347,7 @@ msgid "and {0} more"
 msgstr "et {0} autres"
 
 #: frontend/src2/charts/components/TableChartConfigForm.vue:192
-#: insights/public/frontend/assets/WorkbookChart-BSn6C8EF.js:12
+#: insights/public/frontend/assets/WorkbookChart-BqXVeDNX.js:12
 msgid "auto"
 msgstr ""
 
@@ -7831,10 +8133,17 @@ msgstr "{0} de plus"
 msgid "{0} now sees only the rows desk gives them of {1}."
 msgstr "{0} ne voit plus que les lignes que le bureau lui donne de {1}."
 
+#: frontend/src2/translation.test.ts:65
 #: frontend/src2/upgrade/UpgradeStepView.vue:346
 #, python-brace-format
 msgid "{0} of {1}"
 msgstr ""
+
+#: frontend/src2/translation.test.ts:64
+#, python-brace-format
+msgctxt "5"
+msgid "{0} of {1}"
+msgstr "{0} sur {1}"
 
 #: insights/insights/doctype/insights_data_source_v3/data_warehouse.py:610
 #, python-brace-format
@@ -7877,6 +8186,7 @@ msgid "{0} runs with its owner's permissions, so only its owner can publish it."
 msgstr "{0} s'exécute avec les droits de son propriétaire, donc seul son propriétaire peut le publier."
 
 #: frontend/src2/components/filter_picker/FilterPickerPanel.vue:951
+#: insights/public/frontend/assets/MultiSelect-BucC22JE.js:1
 #, python-brace-format
 msgid "{0} selected"
 msgstr "{0} sélectionné(s)"
@@ -8278,148 +8588,6 @@ msgstr "L'alerte « {0} » a été désactivée."
 msgid "Alert \"{0}\" has been enabled."
 msgstr "L'alerte « {0} » a été activée."
 
-#: frontend/src2/workbook/Workbook.vue:165
-msgid "Click on the + button to add a new query"
-msgstr "Cliquez sur le bouton + pour ajouter une nouvelle requête"
-
-#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:56
-msgid "Create queries with a python script"
-msgstr "Créez des requêtes avec un script Python"
-
-#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:28
-msgid "Create queries with a visual interface"
-msgstr "Créez des requêtes avec une interface visuelle"
-
-#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:42
-msgid "Create queries with raw SQL"
-msgstr "Créez des requêtes en SQL brut"
-
-#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:21
-msgid "No Table Selected"
-msgstr "Aucune table sélectionnée"
-
-#: frontend/src2/workbook/WorkbookSidebar.vue:63
-msgid "No charts"
-msgstr "Aucun graphique"
-
-#: frontend/src2/workbook/WorkbookSidebar.vue:34
-msgid "No queries"
-msgstr "Aucune requête"
-
-#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:30
-msgid "Open Selector"
-msgstr "Ouvrir le sélecteur"
-
-#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:26
-msgid "Query Builder"
-msgstr "Générateur de requêtes"
-
-#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:41
-msgid "SQL Editor"
-msgstr "Éditeur SQL"
-
-#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:55
-msgid "Script Editor"
-msgstr "Éditeur de script"
-
-#: frontend/src2/dashboard/DashboardShareDialog.vue:166
-#: frontend/src2/workbook/WorkbookShareDialog.vue:137
-msgid "Search by name or email"
-msgstr "Rechercher par nom ou courriel"
-
-#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:24
-msgid "Select a source table to start building your query."
-msgstr "Sélectionnez une table source pour commencer à créer votre requête."
-
-#: frontend/src2/workbook/WorkbookQueryEmptyState.vue:16
-msgid "Select an interface to start"
-msgstr "Sélectionnez une interface pour commencer"
-
-#: frontend/src2/workbook/Workbook.vue:159
-msgid "This tab does not exist"
-msgstr "Cet onglet n'existe pas"
-
-#: frontend/src2/workbook/Workbook.vue:160
-msgid "Try switching to another tab"
-msgstr "Essayez de passer à un autre onglet"
-
-#: frontend/src2/workbook/WorkbookNavbar.vue:33
-msgid "Untitled Workbook"
-msgstr "Classeur sans titre"
-
-#: frontend/src2/query/components/QueryBuilderSourceSelector.vue:26
-msgid "You can also select a query as a source."
-msgstr "Vous pouvez aussi choisir une requête comme source."
-
-#: frontend/src2/workbook/Workbook.vue:164
-msgid "You have not added any queries yet"
-msgstr "Vous n'avez pas encore ajouté de requête"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Equals"
-msgstr "Égal à"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Not equals"
-msgstr "Différent de"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Like"
-msgstr "Contient"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Not like"
-msgstr "Ne contient pas"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "In"
-msgstr "Parmi"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Not in"
-msgstr "Hors de"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Is"
-msgstr "Est"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Between"
-msgstr "Entre"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Timespan"
-msgstr "Période"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Greater than"
-msgstr "Plus grand que"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Less than"
-msgstr "Plus petit que"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Greater than or equal to"
-msgstr "Plus grand ou égal à"
-
-#: frontend/sharedWords.js
-msgctxt "Filter operator"
-msgid "Less than or equal to"
-msgstr "Plus petit ou égal à"
-
 #: frontend/sharedWords.js
 msgctxt "A filter row"
 msgid "Where"
@@ -8429,27 +8597,3 @@ msgstr "Où"
 msgctxt "A filter row"
 msgid "And"
 msgstr "Et"
-
-#: frontend/sharedWords.js
-msgctxt "A filter value"
-msgid "Set"
-msgstr "Renseigné"
-
-#: frontend/sharedWords.js
-msgctxt "A filter value"
-msgid "Not Set"
-msgstr "Non renseigné"
-
-#: frontend/sharedWords.js
-msgctxt "A filter field"
-msgid "Created By"
-msgstr "Créé par"
-
-#: frontend/sharedWords.js
-msgctxt "A filter field"
-msgid "Last Updated On"
-msgstr "Modifié le"
-
-#: frontend/src2/dashboard/DashboardShareDialog.vue:181
-msgid "People with access"
-msgstr "Personnes ayant accès"
