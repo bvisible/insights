@@ -51,6 +51,10 @@ def a_worker_that_just_started():
 
 
 class TestPlannedJobs(InsightsIntegrationTestCase):
+    # these tests empty whole doctypes, the table list of Site DB among them, and the class commits when it ends: without this,
+    # a test played later found tabToDo unlisted, on the days the order put it there
+    SAVEPOINT = "test_planned_jobs"
+
     def test_no_job_loads_the_engine_on_a_site_where_it_has_nothing_to_do(self):
         jobs = planned_jobs()
         self.assertEqual(set(jobs), {*WORK, "run_site_scan"})
